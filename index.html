@@ -1,0 +1,3250 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+    <title>Merry Christmas my special star ⭐</title>
+    <meta name="description" content="A world-locked AR Christmas night-sky gift mapping Pisces and Capricorn with 20 hidden love notes beyond the clouds." />
+    <meta name="theme-color" content="#050812" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=IBM+Plex+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+        --font-serif: 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
+        --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, monospace;
+
+        --bg-deep: #040711;
+        --glass-bg: rgba(9, 15, 29, 0.72);
+        --glass-strong: rgba(8, 13, 25, 0.9);
+        --glass-border: rgba(204, 224, 252, 0.16);
+        --glass-border-strong: rgba(233, 194, 120, 0.34);
+        --text-main: #f3f6fc;
+        --text-muted: rgba(209, 222, 244, 0.74);
+        --gold: #ecc57a;
+        --gold-soft: #f5dfb0;
+        --ice: #9fd0ff;
+        --emerald: #34d399;
+        --amber: #f5c77e;
+        --safe-top: env(safe-area-inset-top, 0px);
+        --safe-bottom: env(safe-area-inset-bottom, 0px);
+        --safe-left: env(safe-area-inset-left, 0px);
+        --safe-right: env(safe-area-inset-right, 0px);
+      }
+
+      html.night-vision {
+        --bg-deep: #070102;
+        --glass-bg: rgba(22, 3, 5, 0.82);
+        --glass-strong: rgba(24, 3, 5, 0.94);
+        --glass-border: rgba(248, 113, 113, 0.28);
+        --glass-border-strong: rgba(252, 165, 165, 0.45);
+        --text-main: #fee2e2;
+        --text-muted: rgba(252, 165, 165, 0.72);
+        --gold: #f87171;
+        --gold-soft: #fecaca;
+        --ice: #ef4444;
+        --emerald: #ef4444;
+        --amber: #f87171;
+      }
+
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+        -webkit-tap-highlight-color: transparent;
+      }
+
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+        width: 100%;
+        height: 100dvh;
+        min-height: 100vh;
+        overflow: hidden;
+        background: var(--bg-deep);
+        color: var(--text-main);
+        font-family: var(--font-sans);
+        overscroll-behavior: none;
+        user-select: none;
+        -webkit-user-select: none;
+      }
+
+      .hidden {
+        display: none !important;
+      }
+
+      .font-serif {
+        font-family: var(--font-serif);
+      }
+
+      .font-mono {
+        font-family: var(--font-mono);
+        font-variant-numeric: tabular-nums;
+      }
+
+      .glass {
+        background: var(--glass-bg);
+        border: 1px solid var(--glass-border);
+        backdrop-filter: blur(18px) saturate(135%);
+        -webkit-backdrop-filter: blur(18px) saturate(135%);
+      }
+
+      .glass-strong {
+        background: var(--glass-strong);
+        border: 1px solid var(--glass-border-strong);
+        backdrop-filter: blur(22px) saturate(145%);
+        -webkit-backdrop-filter: blur(22px) saturate(145%);
+      }
+
+      button {
+        font-family: inherit;
+        color: inherit;
+        cursor: pointer;
+        border: none;
+        background: transparent;
+      }
+
+      button:focus-visible {
+        outline: 2px solid var(--gold);
+        outline-offset: 2px;
+      }
+
+      /* ─── Layers ──────────────────────────────────────────────────────── */
+      #arCameraVideo {
+        position: fixed;
+        inset: 0;
+        width: 100%;
+        height: 100dvh;
+        object-fit: cover;
+        z-index: 1;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 420ms ease;
+        filter: brightness(0.76) contrast(1.06) saturate(0.9);
+      }
+
+      #arCameraVideo.active {
+        opacity: 1;
+      }
+
+      html.night-vision #arCameraVideo {
+        filter: grayscale(100%) sepia(100%) hue-rotate(-52deg) saturate(420%) brightness(0.42) contrast(1.16);
+      }
+
+      #skyCanvas {
+        position: fixed;
+        inset: 0;
+        width: 100%;
+        height: 100dvh;
+        display: block;
+        z-index: 2;
+        touch-action: none;
+        cursor: crosshair;
+      }
+
+      #skyCanvas.hovering-star {
+        cursor: pointer;
+      }
+
+      /* ─── Main App HUD ────────────────────────────────────────────────── */
+      #mainHud {
+        position: fixed;
+        inset: 0;
+        z-index: 10;
+        pointer-events: none;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        padding: calc(10px + var(--safe-top)) calc(12px + var(--safe-right)) calc(14px + var(--safe-bottom)) calc(12px + var(--safe-left));
+      }
+
+      .top-bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        width: 100%;
+        max-width: 1320px;
+        margin: 0 auto;
+        pointer-events: auto;
+      }
+
+      .brand-lockup {
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+        flex-shrink: 1;
+      }
+
+      .brand-title {
+        font-family: var(--font-serif);
+        font-size: clamp(15.5px, 2.2vw, 24px);
+        font-weight: 600;
+        line-height: 1.08;
+        letter-spacing: 0.015em;
+        color: var(--text-main);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .brand-sub {
+        font-size: 10px;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: var(--gold-soft);
+        opacity: 0.78;
+        margin-top: 2px;
+        white-space: nowrap;
+      }
+
+      .top-actions {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        flex-shrink: 0;
+      }
+
+      .btn-hud {
+        height: 36px;
+        padding: 0 12px;
+        border-radius: 999px;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 11.5px;
+        font-weight: 600;
+        letter-spacing: 0.02em;
+        white-space: nowrap;
+        flex-shrink: 0;
+        transition: background 180ms ease, border-color 180ms ease, transform 140ms ease;
+      }
+
+      .btn-hud:hover {
+        background: rgba(255, 255, 255, 0.1);
+      }
+
+      .btn-hud:active {
+        transform: scale(0.97);
+      }
+
+      .btn-hud.active {
+        background: rgba(236, 197, 122, 0.22);
+        border-color: rgba(236, 197, 122, 0.55);
+        color: var(--gold-soft);
+      }
+
+      html.night-vision .btn-hud.active {
+        background: rgba(239, 68, 68, 0.26);
+        border-color: rgba(248, 113, 113, 0.58);
+        color: #fee2e2;
+      }
+
+      .btn-primary-gold {
+        background: linear-gradient(135deg, rgba(236, 197, 122, 0.94), rgba(212, 165, 86, 0.94));
+        color: #141008;
+        border: 1px solid rgba(255, 236, 192, 0.65);
+        box-shadow: 0 6px 24px rgba(236, 197, 122, 0.26);
+      }
+
+      .btn-primary-gold:hover {
+        background: linear-gradient(135deg, rgba(245, 214, 150, 0.98), rgba(226, 180, 100, 0.98));
+      }
+
+      html.night-vision .btn-primary-gold {
+        background: rgba(239, 68, 68, 0.85);
+        color: #1a0304;
+        border-color: rgba(254, 202, 202, 0.5);
+        box-shadow: 0 6px 24px rgba(239, 68, 68, 0.25);
+      }
+
+      /* ─── AR Telemetry & Compass Tape ─────────────────────────────────── */
+      #arHudOverlay {
+        width: min(440px, 100%);
+        margin: 8px auto 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 6px;
+        pointer-events: none;
+      }
+
+      .telemetry-pill {
+        border-radius: 999px;
+        padding: 5px 14px;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        font-family: var(--font-mono);
+        font-variant-numeric: tabular-nums;
+        font-size: 10.5px;
+        font-weight: 500;
+        letter-spacing: 0.14em;
+        color: var(--text-main);
+        white-space: nowrap;
+      }
+
+      .sensor-dot {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: var(--amber);
+        box-shadow: 0 0 8px rgba(245, 199, 126, 0.7);
+        flex-shrink: 0;
+      }
+
+      .sensor-dot.live {
+        background: var(--emerald);
+        box-shadow: 0 0 8px rgba(52, 211, 153, 0.85);
+      }
+
+      .sensor-badge {
+        font-size: 9.5px;
+        font-weight: 600;
+        letter-spacing: 0.12em;
+        color: var(--amber);
+      }
+
+      .sensor-badge.live {
+        color: var(--emerald);
+      }
+
+      .compass-wrap {
+        position: relative;
+        width: 100%;
+        height: 30px;
+        border-radius: 999px;
+        overflow: hidden;
+      }
+
+      #compassTapeCanvas {
+        width: 100%;
+        height: 100%;
+        display: block;
+      }
+
+      /* ─── Bottom Toolbar ──────────────────────────────────────────────── */
+      .bottom-dock {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 8px;
+        width: 100%;
+        pointer-events: none;
+      }
+
+      .toolbar {
+        pointer-events: auto;
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        padding: 5px;
+        border-radius: 999px;
+        max-width: 100%;
+        overflow-x: auto;
+        scrollbar-width: none;
+      }
+
+      .toolbar::-webkit-scrollbar {
+        display: none;
+      }
+
+      .tool-btn {
+        height: 38px;
+        padding: 0 12px;
+        border-radius: 999px;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 11.5px;
+        font-weight: 500;
+        white-space: nowrap;
+        flex-shrink: 0;
+        color: var(--text-muted);
+        border: 1px solid transparent;
+        transition: color 160ms ease, background 160ms ease, border-color 160ms ease;
+      }
+
+      .tool-btn:hover {
+        color: var(--text-main);
+        background: rgba(255, 255, 255, 0.06);
+      }
+
+      .tool-btn.active {
+        color: var(--text-main);
+        background: rgba(159, 208, 255, 0.14);
+        border-color: rgba(159, 208, 255, 0.34);
+      }
+
+      html.night-vision .tool-btn.active {
+        color: #fee2e2;
+        background: rgba(239, 68, 68, 0.24);
+        border-color: rgba(248, 113, 113, 0.48);
+      }
+
+      .tool-divider {
+        width: 1px;
+        height: 18px;
+        background: var(--glass-border);
+        margin: 0 2px;
+        flex-shrink: 0;
+      }
+
+      .hint-line {
+        font-family: var(--font-mono);
+        font-size: 10.5px;
+        letter-spacing: 0.06em;
+        color: var(--text-muted);
+        opacity: 0.78;
+        text-align: center;
+        transition: opacity 600ms ease;
+      }
+
+      .hint-line.faded {
+        opacity: 0;
+      }
+
+      /* ─── Tooltip & Toast ─────────────────────────────────────────────── */
+      #starTooltip {
+        position: fixed;
+        top: 0;
+        left: 0;
+        z-index: 15;
+        pointer-events: none;
+        padding: 7px 11px;
+        border-radius: 10px;
+        transform: translate(-999px, -999px);
+        min-width: 140px;
+      }
+
+      #toast {
+        position: fixed;
+        top: calc(114px + var(--safe-top));
+        left: 50%;
+        transform: translateX(-50%) translateY(-8px);
+        z-index: 40;
+        pointer-events: none;
+        padding: 8px 16px;
+        border-radius: 999px;
+        font-size: 12px;
+        font-weight: 500;
+        color: var(--text-main);
+        opacity: 0;
+        transition: opacity 220ms ease, transform 220ms cubic-bezier(0.16, 1, 0.3, 1);
+        white-space: nowrap;
+        max-width: calc(100vw - 24px);
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      #toast.show {
+        opacity: 1;
+        transform: translateX(-50%) translateY(0);
+      }
+
+      /* ─── Modal Backdrop & Star Reason Card ───────────────────────────── */
+      .modal-backdrop {
+        position: fixed;
+        inset: 0;
+        z-index: 50;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: calc(18px + var(--safe-top)) calc(16px + var(--safe-right)) calc(18px + var(--safe-bottom)) calc(16px + var(--safe-left));
+        background: rgba(3, 6, 14, 0.62);
+        backdrop-filter: blur(8px);
+        -webkit-backdrop-filter: blur(8px);
+        animation: fadeIn 220ms ease both;
+      }
+
+      .reason-card {
+        width: min(460px, 100%);
+        max-height: min(86dvh, 660px);
+        overflow-y: auto;
+        border-radius: 22px;
+        padding: 26px 24px 22px;
+        position: relative;
+        box-shadow: 0 28px 80px rgba(0, 0, 0, 0.6);
+        animation: cardRise 300ms cubic-bezier(0.16, 1, 0.3, 1) both;
+      }
+
+      .reason-kicker {
+        font-family: var(--font-mono);
+        font-size: 10.5px;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: var(--gold-soft);
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .reason-title {
+        font-family: var(--font-serif);
+        font-size: clamp(28px, 6vw, 36px);
+        font-weight: 600;
+        line-height: 1.08;
+        margin: 8px 0 4px;
+        color: var(--text-main);
+      }
+
+      .reason-bayer {
+        font-family: var(--font-mono);
+        font-size: 11px;
+        color: var(--text-muted);
+      }
+
+      .reason-divider {
+        width: 100%;
+        height: 1px;
+        background: linear-gradient(90deg, transparent, rgba(236, 197, 122, 0.4), transparent);
+        margin: 18px 0;
+      }
+
+      .reason-number {
+        font-family: var(--font-mono);
+        font-size: 10.5px;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+        color: var(--text-muted);
+        margin-bottom: 8px;
+      }
+
+      .reason-quote {
+        font-family: var(--font-serif);
+        font-size: clamp(21px, 4.4vw, 25px);
+        font-style: italic;
+        line-height: 1.48;
+        color: var(--text-main);
+        margin: 0;
+      }
+
+      .reason-meta {
+        margin-top: 18px;
+        padding-top: 14px;
+        border-top: 1px solid var(--glass-border);
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px 18px;
+        font-family: var(--font-mono);
+        font-size: 10.5px;
+        color: var(--text-muted);
+      }
+
+      .reason-footer {
+        margin-top: 20px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+      }
+
+      .modal-close {
+        position: absolute;
+        top: 16px;
+        right: 16px;
+        width: 34px;
+        height: 34px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--text-muted);
+        border: 1px solid var(--glass-border);
+        transition: background 150ms ease, color 150ms ease;
+      }
+
+      .modal-close:hover {
+        background: rgba(255, 255, 255, 0.1);
+        color: var(--text-main);
+      }
+
+      /* ─── Reasons List Drawer ─────────────────────────────────────────── */
+      #reasonsDrawer {
+        position: fixed;
+        inset: 0;
+        z-index: 48;
+        display: flex;
+        justify-content: flex-end;
+        background: rgba(3, 6, 14, 0.48);
+        backdrop-filter: blur(4px);
+        -webkit-backdrop-filter: blur(4px);
+      }
+
+      .drawer-panel {
+        width: min(390px, 100vw);
+        height: 100dvh;
+        display: flex;
+        flex-direction: column;
+        padding-top: var(--safe-top);
+        padding-bottom: var(--safe-bottom);
+        border-left: 1px solid var(--glass-border-strong);
+        animation: slideInRight 240ms cubic-bezier(0.16, 1, 0.3, 1) both;
+      }
+
+      .drawer-header {
+        padding: 18px 20px 14px;
+        border-bottom: 1px solid var(--glass-border);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+      }
+
+      .drawer-tabs {
+        display: flex;
+        gap: 6px;
+        padding: 12px 20px;
+        border-bottom: 1px solid var(--glass-border);
+      }
+
+      .drawer-tab {
+        padding: 6px 12px;
+        border-radius: 999px;
+        font-size: 11.5px;
+        font-weight: 500;
+        color: var(--text-muted);
+        border: 1px solid transparent;
+      }
+
+      .drawer-tab.active {
+        color: var(--text-main);
+        background: rgba(236, 197, 122, 0.18);
+        border-color: rgba(236, 197, 122, 0.4);
+      }
+
+      .drawer-list {
+        flex: 1;
+        overflow-y: auto;
+        padding: 6px 0;
+      }
+
+      .drawer-item {
+        width: 100%;
+        padding: 12px 20px;
+        text-align: left;
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 12px;
+        border-bottom: 1px solid rgba(204, 224, 252, 0.08);
+        transition: background 140ms ease;
+      }
+
+      .drawer-item:hover {
+        background: rgba(255, 255, 255, 0.05);
+      }
+
+      /* ─── 3-STEP CHRISTMAS INTRO OVERLAYS ─────────────────────────────── */
+      #introOverlay {
+        position: fixed;
+        inset: 0;
+        z-index: 60;
+        width: 100%;
+        height: 100dvh;
+        overflow: hidden;
+        transition: opacity 700ms ease;
+      }
+
+      #introOverlay.leaving {
+        opacity: 0;
+        pointer-events: none;
+      }
+
+      #introSnowCanvas,
+      #introBurstCanvas {
+        position: fixed;
+        inset: 0;
+        width: 100%;
+        height: 100dvh;
+        pointer-events: none;
+      }
+
+      #introSnowCanvas {
+        z-index: 62;
+      }
+
+      #introBurstCanvas {
+        z-index: 68;
+      }
+
+      .intro-step {
+        position: fixed;
+        inset: 0;
+        z-index: 64;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: calc(20px + var(--safe-top)) calc(18px + var(--safe-right)) calc(24px + var(--safe-bottom)) calc(18px + var(--safe-left));
+        transition: opacity 650ms cubic-bezier(0.16, 1, 0.3, 1), transform 650ms cubic-bezier(0.16, 1, 0.3, 1);
+      }
+
+      .intro-step.step-hidden {
+        opacity: 0;
+        pointer-events: none;
+        transform: scale(1.03);
+      }
+
+      /* Step 0: Frosted Directions Card */
+      #introStep0 {
+        background:
+          radial-gradient(ellipse at 50% 18%, rgba(45, 76, 132, 0.34), transparent 62%),
+          radial-gradient(ellipse at 20% 85%, rgba(236, 197, 122, 0.12), transparent 55%),
+          linear-gradient(180deg, #060b18 0%, #0b162d 58%, #070d1b 100%);
+      }
+
+      .directions-card {
+        width: min(500px, 100%);
+        max-height: 90dvh;
+        overflow-y: auto;
+        border-radius: 26px;
+        padding: clamp(26px, 5vw, 38px) clamp(22px, 5vw, 34px);
+        text-align: center;
+        background: rgba(12, 20, 38, 0.68);
+        border: 1px solid rgba(236, 197, 122, 0.28);
+        backdrop-filter: blur(22px) saturate(140%);
+        -webkit-backdrop-filter: blur(22px) saturate(140%);
+        box-shadow: 0 32px 90px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 244, 214, 0.16);
+      }
+
+      .directions-eyebrow {
+        font-family: var(--font-mono);
+        font-size: 10.5px;
+        letter-spacing: 0.22em;
+        text-transform: uppercase;
+        color: var(--gold-soft);
+        opacity: 0.9;
+      }
+
+      .directions-title {
+        font-family: var(--font-serif);
+        font-size: clamp(32px, 6.8vw, 44px);
+        font-weight: 600;
+        line-height: 1.06;
+        margin: 12px 0 8px;
+        color: #f8f4e8;
+        text-wrap: balance;
+      }
+
+      .directions-subtitle {
+        font-family: var(--font-serif);
+        font-size: clamp(18px, 3.8vw, 22px);
+        font-style: italic;
+        color: rgba(236, 197, 122, 0.88);
+        margin: 0 0 20px;
+      }
+
+      .directions-copy {
+        font-size: 14.5px;
+        line-height: 1.72;
+        color: rgba(226, 236, 252, 0.86);
+        margin: 0 auto 24px;
+        max-width: 39ch;
+      }
+
+      .directions-steps {
+        text-align: left;
+        display: flex;
+        flex-direction: column;
+        gap: 11px;
+        margin: 0 auto 26px;
+        padding: 16px 18px;
+        border-radius: 16px;
+        background: rgba(5, 10, 22, 0.45);
+        border: 1px solid rgba(204, 224, 252, 0.12);
+        font-size: 13px;
+        line-height: 1.5;
+        color: rgba(228, 238, 252, 0.86);
+      }
+
+      .directions-step-row {
+        display: flex;
+        align-items: flex-start;
+        gap: 11px;
+      }
+
+      .step-num {
+        font-family: var(--font-mono);
+        font-size: 11px;
+        color: var(--gold);
+        flex-shrink: 0;
+        margin-top: 1px;
+      }
+
+      .intro-cta {
+        height: 48px;
+        padding: 0 28px;
+        border-radius: 999px;
+        font-size: 14px;
+        font-weight: 600;
+        letter-spacing: 0.02em;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        transition: transform 160ms ease, box-shadow 200ms ease, filter 180ms ease;
+      }
+
+      .intro-cta:hover {
+        transform: translateY(-1px);
+        filter: brightness(1.05);
+      }
+
+      .intro-cta:active {
+        transform: scale(0.98);
+      }
+
+      /* Step 1: Cozy Midnight-Blue Night Before Christmas Window Scene */
+      #introStep1 {
+        background:
+          radial-gradient(ellipse at 50% 62%, rgba(255, 186, 92, 0.16), transparent 52%),
+          radial-gradient(ellipse at 50% 30%, rgba(25, 45, 92, 0.5), transparent 66%),
+          linear-gradient(180deg, #050a18 0%, #0b1428 52%, #13111c 100%);
+        justify-content: space-between;
+        padding-top: calc(34px + var(--safe-top));
+        padding-bottom: calc(28px + var(--safe-bottom));
+      }
+
+      .christmas-verse {
+        font-family: var(--font-serif);
+        font-size: clamp(22px, 4.6vw, 33px);
+        font-style: italic;
+        font-weight: 500;
+        line-height: 1.32;
+        text-align: center;
+        color: #f6efe0;
+        text-shadow: 0 2px 20px rgba(0, 0, 0, 0.65);
+        max-width: 24ch;
+        margin: 0;
+        z-index: 2;
+      }
+
+      .window-stage {
+        position: relative;
+        width: min(330px, 78vw);
+        height: min(410px, 50dvh);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: flex-end;
+        cursor: pointer;
+        perspective: 1200px;
+        -webkit-perspective: 1200px;
+      }
+
+      .arched-window-outer {
+        position: relative;
+        width: 100%;
+        height: 100%;
+        border-radius: 170px 170px 10px 10px;
+        padding: 13px;
+        background: linear-gradient(145deg, #4b2f1f, #2b1a11 55%, #1d110b);
+        box-shadow:
+          0 26px 65px rgba(0, 0, 0, 0.72),
+          0 0 60px rgba(255, 190, 102, 0.14),
+          inset 0 1px 1px rgba(255, 224, 178, 0.25);
+      }
+
+      .arched-window-opening {
+        position: relative;
+        width: 100%;
+        height: 100%;
+        border-radius: 158px 158px 4px 4px;
+        overflow: hidden;
+        background:
+          radial-gradient(circle at 50% 34%, rgba(255, 240, 200, 0.16), transparent 36%),
+          radial-gradient(ellipse at 50% 18%, rgba(74, 118, 196, 0.34), transparent 70%),
+          linear-gradient(180deg, #04091a 0%, #0b1938 62%, #13254a 100%);
+        box-shadow: inset 0 0 40px rgba(0, 0, 0, 0.65);
+      }
+
+      /* Tiny shimmering night stars visible beyond the window panes */
+      .window-sky-glow {
+        position: absolute;
+        inset: 0;
+        background-image:
+          radial-gradient(1.5px 1.5px at 24% 26%, rgba(255, 248, 224, 0.95) 50%, transparent 100%),
+          radial-gradient(1.2px 1.2px at 42% 18%, rgba(208, 228, 255, 0.85) 50%, transparent 100%),
+          radial-gradient(2px 2px at 58% 24%, rgba(255, 232, 178, 0.95) 50%, transparent 100%),
+          radial-gradient(1.3px 1.3px at 74% 34%, rgba(226, 240, 255, 0.85) 50%, transparent 100%),
+          radial-gradient(1.2px 1.2px at 31% 46%, rgba(255, 248, 224, 0.72) 50%, transparent 100%),
+          radial-gradient(1.4px 1.4px at 66% 52%, rgba(208, 228, 255, 0.76) 50%, transparent 100%),
+          radial-gradient(1.8px 1.8px at 50% 34%, #fff8dd 40%, rgba(255, 220, 140, 0.35) 100%);
+        animation: gentleTwinkle 3.6s ease-in-out infinite alternate;
+      }
+
+      .window-moonlight-star {
+        position: absolute;
+        top: 28%;
+        left: 50%;
+        width: 12px;
+        height: 12px;
+        transform: translate(-50%, -50%);
+        border-radius: 50%;
+        background: #fff9e6;
+        box-shadow: 0 0 18px 6px rgba(255, 228, 160, 0.6), 0 0 42px 12px rgba(236, 197, 122, 0.25);
+        animation: pulseBeacon 2.6s ease-in-out infinite;
+      }
+
+      .window-panes-wrap {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        transform-style: preserve-3d;
+        perspective: 1100px;
+      }
+
+      .window-pane {
+        position: relative;
+        width: 50%;
+        height: 100%;
+        border: 5px solid #3c2417;
+        background:
+          linear-gradient(135deg, rgba(190, 218, 255, 0.14) 0%, rgba(20, 38, 74, 0.38) 48%, rgba(255, 198, 118, 0.12) 100%);
+        box-shadow: inset 0 0 22px rgba(0, 0, 0, 0.35);
+        transition: transform 1150ms cubic-bezier(0.22, 1, 0.36, 1), opacity 950ms ease;
+        backface-visibility: visible;
+      }
+
+      .window-pane::before,
+      .window-pane::after {
+        content: '';
+        position: absolute;
+        background: #3a2316;
+      }
+
+      /* Horizontal muntin bars */
+      .window-pane::before {
+        left: 0;
+        right: 0;
+        top: 42%;
+        height: 5px;
+      }
+
+      .window-pane::after {
+        left: 0;
+        right: 0;
+        top: 71%;
+        height: 5px;
+      }
+
+      .pane-left {
+        transform-origin: left center;
+        border-right-width: 4px;
+      }
+
+      .pane-right {
+        transform-origin: right center;
+        border-left-width: 4px;
+      }
+
+      .pane-knob {
+        position: absolute;
+        top: 56%;
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: radial-gradient(circle at 35% 35%, #ffe6a8, #b08035);
+        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.5);
+      }
+
+      .pane-left .pane-knob {
+        right: 8px;
+      }
+
+      .pane-right .pane-knob {
+        left: 8px;
+      }
+
+      .window-stage.opening .pane-left {
+        transform: rotateY(-122deg);
+        opacity: 0.25;
+      }
+
+      .window-stage.opening .pane-right {
+        transform: rotateY(122deg);
+        opacity: 0.25;
+      }
+
+      /* Cozy Wooden Sill & Glowing Candle */
+      .window-sill {
+        position: relative;
+        width: calc(100% + 42px);
+        height: 22px;
+        border-radius: 6px;
+        margin-top: -2px;
+        background: linear-gradient(180deg, #5e3c28 0%, #3a2215 62%, #24150d 100%);
+        box-shadow: 0 14px 36px rgba(0, 0, 0, 0.8), inset 0 2px 1px rgba(255, 214, 152, 0.25);
+        z-index: 4;
+      }
+
+      .candle-group {
+        position: absolute;
+        bottom: 18px;
+        left: 16%;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        pointer-events: none;
+        z-index: 6;
+      }
+
+      .candle-halo {
+        position: absolute;
+        top: -64px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 150px;
+        height: 150px;
+        border-radius: 50%;
+        background: radial-gradient(circle, rgba(255, 198, 102, 0.55) 0%, rgba(255, 148, 52, 0.2) 40%, transparent 72%);
+        animation: candleGlow 2.4s ease-in-out infinite alternate;
+      }
+
+      .candle-flame {
+        width: 12px;
+        height: 22px;
+        border-radius: 50% 50% 50% 50% / 68% 68% 32% 32%;
+        background: radial-gradient(circle at 50% 72%, #fffef4 0%, #ffe07d 38%, #ff932b 82%, transparent 100%);
+        box-shadow: 0 0 18px rgba(255, 186, 74, 0.9);
+        transform-origin: center bottom;
+        animation: flameFlicker 1.9s ease-in-out infinite alternate;
+      }
+
+      .candle-wick {
+        width: 2px;
+        height: 5px;
+        background: #2b1d16;
+      }
+
+      .candle-wax {
+        width: 20px;
+        height: 46px;
+        border-radius: 4px 4px 2px 2px;
+        background: linear-gradient(90deg, #e7d9bf 0%, #fff7e6 42%, #d8c29e 100%);
+        box-shadow: inset 0 6px 10px rgba(255, 196, 102, 0.45);
+      }
+
+      .candle-dish {
+        width: 40px;
+        height: 8px;
+        border-radius: 50%;
+        background: linear-gradient(180deg, #d7b269, #7d5b24);
+        box-shadow: 0 3px 8px rgba(0, 0, 0, 0.65);
+      }
+
+      .window-controls {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 10px;
+        z-index: 2;
+      }
+
+      .window-hint {
+        font-family: var(--font-mono);
+        font-size: 10.5px;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+        color: rgba(245, 223, 176, 0.8);
+      }
+
+      /* Step 2: Single Pulsing North Star */
+      #introStep2 {
+        background:
+          radial-gradient(circle at 50% 46%, rgba(56, 88, 146, 0.28), transparent 44%),
+          radial-gradient(ellipse at 50% 90%, rgba(16, 30, 56, 0.5), transparent 60%),
+          linear-gradient(180deg, #02050d 0%, #060d20 55%, #0a1630 100%);
+        gap: 28px;
+        text-align: center;
+      }
+
+      .north-star-caption {
+        font-family: var(--font-serif);
+        font-size: clamp(24px, 5vw, 34px);
+        font-style: italic;
+        font-weight: 500;
+        color: #f6efe2;
+        max-width: 24ch;
+        line-height: 1.3;
+        margin: 0;
+      }
+
+      .north-star-btn {
+        position: relative;
+        width: 220px;
+        height: 220px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        transition: transform 240ms cubic-bezier(0.16, 1, 0.3, 1);
+      }
+
+      .north-star-btn:hover {
+        transform: scale(1.06);
+      }
+
+      .north-star-btn:active {
+        transform: scale(0.96);
+      }
+
+      .north-halo-ring {
+        position: absolute;
+        inset: 22px;
+        border-radius: 50%;
+        border: 1px dashed rgba(236, 197, 122, 0.45);
+        animation: slowSpin 18s linear infinite;
+      }
+
+      .north-halo-ring-inner {
+        position: absolute;
+        inset: 44px;
+        border-radius: 50%;
+        border: 1px solid rgba(255, 240, 200, 0.28);
+        animation: slowSpinReverse 12s linear infinite;
+      }
+
+      .north-halo-glow {
+        position: absolute;
+        inset: 14px;
+        border-radius: 50%;
+        background: radial-gradient(circle, rgba(255, 236, 184, 0.55) 0%, rgba(236, 197, 122, 0.16) 44%, transparent 72%);
+        animation: haloPulse 2.6s ease-in-out infinite;
+      }
+
+      .north-star-svg {
+        position: relative;
+        width: 112px;
+        height: 112px;
+        filter: drop-shadow(0 0 22px rgba(255, 232, 168, 0.92));
+        animation: starBreathe 2.6s ease-in-out infinite;
+      }
+
+      .north-star-prompt {
+        font-family: var(--font-mono);
+        font-size: 11px;
+        letter-spacing: 0.18em;
+        text-transform: uppercase;
+        color: var(--gold-soft);
+      }
+
+      /* ─── Animations ──────────────────────────────────────────────────── */
+      @keyframes fadeIn {
+        from { opacity: 0; }
+        to { opacity: 1; }
+      }
+
+      @keyframes cardRise {
+        from { opacity: 0; transform: translateY(14px) scale(0.98); }
+        to { opacity: 1; transform: translateY(0) scale(1); }
+      }
+
+      @keyframes slideInRight {
+        from { transform: translateX(100%); }
+        to { transform: translateX(0); }
+      }
+
+      @keyframes candleGlow {
+        from { transform: translateX(-50%) scale(0.94); opacity: 0.78; }
+        to { transform: translateX(-50%) scale(1.08); opacity: 1; }
+      }
+
+      @keyframes flameFlicker {
+        0% { transform: scale(1) rotate(-2deg); }
+        50% { transform: scale(1.06, 0.96) rotate(2deg); }
+        100% { transform: scale(0.98, 1.07) rotate(-1deg); }
+      }
+
+      @keyframes gentleTwinkle {
+        from { opacity: 0.7; }
+        to { opacity: 1; }
+      }
+
+      @keyframes pulseBeacon {
+        0%, 100% { transform: translate(-50%, -50%) scale(0.92); opacity: 0.75; }
+        50% { transform: translate(-50%, -50%) scale(1.12); opacity: 1; }
+      }
+
+      @keyframes haloPulse {
+        0%, 100% { transform: scale(0.92); opacity: 0.72; }
+        50% { transform: scale(1.12); opacity: 1; }
+      }
+
+      @keyframes starBreathe {
+        0%, 100% { transform: scale(0.95); }
+        50% { transform: scale(1.06); }
+      }
+
+      @keyframes slowSpin {
+        from { transform: rotate(0deg); }
+        to { transform: rotate(360deg); }
+      }
+
+      @keyframes slowSpinReverse {
+        from { transform: rotate(360deg); }
+        to { transform: rotate(0deg); }
+      }
+
+      @media (max-width: 640px) {
+        .btn-hud-label-hide-sm {
+          display: none;
+        }
+        .tool-btn {
+          padding: 0 10px;
+          height: 36px;
+          font-size: 11px;
+        }
+        .brand-sub {
+          font-size: 9px;
+          letter-spacing: 0.1em;
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        *, *::before, *::after {
+          animation-duration: 0.01ms !important;
+          animation-iteration-count: 1 !important;
+          transition-duration: 0.01ms !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Live Rear Camera Passthrough (Behind Sky Sphere) -->
+    <video id="arCameraVideo" playsinline muted autoplay aria-hidden="true"></video>
+
+    <!-- Main 3D World-Locked Celestial Sky Canvas -->
+    <canvas id="skyCanvas" aria-label="Interactive AR sky dome showing Pisces and Capricorn constellations"></canvas>
+
+    <!-- Main HUD -->
+    <div id="mainHud">
+      <div>
+        <header class="top-bar">
+          <div class="brand-lockup">
+            <h1 class="brand-title">Merry Christmas my special star ⭐</h1>
+            <div class="brand-sub">Pisces &amp; Capricorn · Reasons Why I Love You</div>
+          </div>
+
+          <div class="top-actions">
+            <button id="toggleArBtn" type="button" class="btn-hud glass" aria-pressed="false" title="Switch between Sky View and AR Camera View">
+              <span aria-hidden="true">◎</span>
+              <span id="toggleArLabel">AR View</span>
+            </button>
+            <button id="replayIntroBtn" type="button" class="btn-hud glass" title="Replay the 3-step Christmas intro">
+              <span aria-hidden="true">↻</span>
+              <span class="btn-hud-label-hide-sm">Replay Intro</span>
+            </button>
+            <button id="progressBtn" type="button" class="btn-hud glass" title="Open discovered reasons list">
+              <span class="font-mono" id="progressText">0 / 20</span>
+            </button>
+          </div>
+        </header>
+
+        <!-- AR / Sky Telemetry & Scrolling Compass Tape -->
+        <div id="arHudOverlay">
+          <div class="telemetry-pill glass">
+            <span id="sensorDot" class="sensor-dot" aria-hidden="true"></span>
+            <span id="arTelemetryText">AZ 000° • ALT +45°</span>
+            <span style="opacity:0.35">•</span>
+            <span id="arSensorBadge" class="sensor-badge">DRAG / PAN</span>
+          </div>
+          <div class="compass-wrap glass">
+            <canvas id="compassTapeCanvas" aria-label="Live compass heading tape"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom Precision Dock -->
+      <div class="bottom-dock">
+        <div id="skyHint" class="hint-line">Point up at the sky · Tap any star to reveal a reason</div>
+        <nav class="toolbar glass-strong" aria-label="Sky controls">
+          <button id="recenterArBtn" type="button" class="tool-btn" title="Recenter and calibrate view">
+            <span aria-hidden="true">⌖</span>
+            <span>Recenter</span>
+          </button>
+          <span class="tool-divider" aria-hidden="true"></span>
+          <button id="toggleGridBtn" type="button" class="tool-btn active" aria-pressed="true" title="Toggle celestial grid">
+            <span aria-hidden="true">⊞</span>
+            <span>Grid</span>
+          </button>
+          <button id="toggleArtBtn" type="button" class="tool-btn active" aria-pressed="true" title="Toggle Pisces &amp; Capricorn silhouettes">
+            <span aria-hidden="true">✧</span>
+            <span>Art</span>
+          </button>
+          <button id="toggleNightBtn" type="button" class="tool-btn" aria-pressed="false" title="Toggle Night Red dark adaptation mode">
+            <span aria-hidden="true">☾</span>
+            <span>Night Red</span>
+          </button>
+          <span class="tool-divider" aria-hidden="true"></span>
+          <button id="openReasonsBtn" type="button" class="tool-btn" title="Browse all 20 love notes">
+            <span aria-hidden="true">☰</span>
+            <span>Reasons</span>
+          </button>
+        </nav>
+      </div>
+    </div>
+
+    <!-- Desktop Hover Tooltip -->
+    <div id="starTooltip" class="glass-strong hidden" role="tooltip">
+      <div id="tooltipTitle" style="font-size:12.5px;font-weight:600;color:var(--text-main);"></div>
+      <div id="tooltipSub" class="font-mono" style="font-size:10px;color:var(--text-muted);margin-top:2px;"></div>
+    </div>
+
+    <!-- Ephemeral Toast -->
+    <div id="toast" class="glass-strong" role="status" aria-live="polite"></div>
+
+    <!-- Star Reason Surprise Modal -->
+    <div id="reasonModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="reasonTitle">
+      <div class="reason-card glass-strong">
+        <button id="closeReasonModalBtn" type="button" class="modal-close" aria-label="Close reason card">✕</button>
+        <div id="reasonKicker" class="reason-kicker"></div>
+        <h2 id="reasonTitle" class="reason-title"></h2>
+        <div id="reasonBayer" class="reason-bayer"></div>
+        <div class="reason-divider"></div>
+        <div id="reasonNumber" class="reason-number"></div>
+        <p id="reasonQuote" class="reason-quote"></p>
+        <div id="reasonMeta" class="reason-meta"></div>
+        <div class="reason-footer">
+          <button id="prevStarBtn" type="button" class="btn-hud glass">← Previous</button>
+          <button id="centerLockedBtn" type="button" class="btn-hud glass">⌖ Lock Star</button>
+          <button id="nextStarBtn" type="button" class="btn-hud btn-primary-gold">Next →</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Keepsake Completion Modal (Unlocks when all 20 stars are opened) -->
+    <div id="keepsakeModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="keepsakeTitle">
+      <div class="reason-card glass-strong" style="text-align:center;">
+        <button id="closeKeepsakeBtn" type="button" class="modal-close" aria-label="Close keepsake letter">✕</button>
+        <div class="reason-kicker" style="justify-content:center;">All 20 Stars Discovered</div>
+        <h2 id="keepsakeTitle" class="reason-title" style="margin-top:10px;">Merry Christmas, My Love</h2>
+        <div class="reason-divider"></div>
+        <p class="reason-quote" style="font-size:20px;">
+          Two different signs, written side by side in the same midnight sky — the dreamer and the anchor, the tide and the peak. Every reason hidden in these twenty stars is only a fraction of how grateful I am to walk through life with you.
+        </p>
+        <p style="font-size:13px;color:var(--text-muted);line-height:1.65;margin:18px 0 0;">
+          Whenever you look up at the night sky, remember you are my favorite gift somewhere beyond the clouds.
+        </p>
+        <div style="margin-top:24px;display:flex;justify-content:center;gap:10px;flex-wrap:wrap;">
+          <button id="keepExploringBtn" type="button" class="btn-hud btn-primary-gold">Keep Exploring the Sky</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Reasons List Drawer -->
+    <div id="reasonsDrawer" class="hidden" role="dialog" aria-modal="true" aria-label="All 20 Reasons">
+      <div class="drawer-panel glass-strong">
+        <div class="drawer-header">
+          <div>
+            <h2 class="font-serif" style="margin:0;font-size:25px;font-weight:600;line-height:1;">Starlight Notes</h2>
+            <div id="drawerCount" class="font-mono" style="font-size:10.5px;color:var(--text-muted);margin-top:4px;">0 of 20 discovered</div>
+          </div>
+          <button id="closeDrawerBtn" type="button" class="btn-hud glass" style="width:36px;padding:0;justify-content:center;" aria-label="Close reasons list">✕</button>
+        </div>
+        <div class="drawer-tabs">
+          <button type="button" class="drawer-tab active" data-filter="all">All (20)</button>
+          <button type="button" class="drawer-tab" data-filter="pisces">Pisces (10)</button>
+          <button type="button" class="drawer-tab" data-filter="capricorn">Capricorn (10)</button>
+        </div>
+        <div id="drawerList" class="drawer-list"></div>
+      </div>
+    </div>
+
+    <!-- Shared Stardust Burst Canvas (works over intro & main sky) -->
+    <canvas id="introBurstCanvas" aria-hidden="true"></canvas>
+
+    <!-- 3-STEP CHRISTMAS INTRO -->
+    <div id="introOverlay">
+      <canvas id="introSnowCanvas" aria-hidden="true"></canvas>
+
+      <!-- Step 0: Frosted Christmas Directions Card -->
+      <section id="introStep0" class="intro-step" aria-label="Christmas Gift Directions">
+        <div class="directions-card">
+          <div class="directions-eyebrow">Christmas Night · A Gift for You</div>
+          <h2 class="directions-title">Merry Christmas my special star ⭐</h2>
+          <p class="directions-subtitle">Pisces &amp; Capricorn · Reasons Why I Love You</p>
+          <p class="directions-copy">
+            Step outside beneath the night sky, point your phone camera upward, and search for your hidden gift <em>somewhere beyond the clouds</em>.
+          </p>
+          <div class="directions-steps">
+            <div class="directions-step-row">
+              <span class="step-num">01</span>
+              <span>Bundle up and step outside (or enjoy the sky right here indoors with drag &amp; pan).</span>
+            </div>
+            <div class="directions-step-row">
+              <span class="step-num">02</span>
+              <span>Switch on <strong>AR View</strong> and point your camera up to find Pisces and Capricorn shining overhead.</span>
+            </div>
+            <div class="directions-step-row">
+              <span class="step-num">03</span>
+              <span>Tap each of the <strong>20 glowing stars</strong> to unlock a secret reason why I love you.</span>
+            </div>
+          </div>
+          <button id="readyStep0Btn" type="button" class="intro-cta btn-primary-gold">
+            I'm ready — open the window
+          </button>
+        </div>
+      </section>
+
+      <!-- Step 1: Cozy Night-Before-Christmas Window Scene -->
+      <section id="introStep1" class="intro-step step-hidden" aria-label="Open the window">
+        <p class="christmas-verse">“It was the night before Christmas and all through the house...”</p>
+
+        <div id="windowStage" class="window-stage" role="button" tabindex="0" aria-label="Tap to open the arched wooden window">
+          <div class="arched-window-outer">
+            <div class="arched-window-opening">
+              <div class="window-sky-glow"></div>
+              <div class="window-moonlight-star"></div>
+              <div class="window-panes-wrap">
+                <div class="window-pane pane-left"><span class="pane-knob"></span></div>
+                <div class="window-pane pane-right"><span class="pane-knob"></span></div>
+              </div>
+            </div>
+          </div>
+          <div class="window-sill">
+            <div class="candle-group" aria-hidden="true">
+              <div class="candle-halo"></div>
+              <div class="candle-flame"></div>
+              <div class="candle-wick"></div>
+              <div class="candle-wax"></div>
+              <div class="candle-dish"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="window-controls">
+          <span class="window-hint">Tap the window panes to let the night in</span>
+          <button id="openWindowBtn" type="button" class="intro-cta btn-primary-gold">
+            Open the window
+          </button>
+        </div>
+      </section>
+
+      <!-- Step 2: Single Pulsing North Star -->
+      <section id="introStep2" class="intro-step step-hidden" aria-label="Tap the North Star">
+        <p class="north-star-caption">Look just beyond the clouds — one bright star is waiting for you.</p>
+
+        <button id="northStarBtn" type="button" class="north-star-btn" aria-label="Tap the North Star to reveal the constellations">
+          <span class="north-halo-glow" aria-hidden="true"></span>
+          <span class="north-halo-ring" aria-hidden="true"></span>
+          <span class="north-halo-ring-inner" aria-hidden="true"></span>
+          <svg class="north-star-svg" viewBox="0 0 120 120" fill="none" aria-hidden="true">
+            <path
+              d="M60 4 L66 48 L116 60 L66 72 L60 116 L54 72 L4 60 L54 48 Z"
+              fill="url(#northGrad)"
+            />
+            <path
+              d="M60 28 L64 53 L92 60 L64 67 L60 92 L56 67 L28 60 L56 53 Z"
+              fill="#fffdf4"
+              opacity="0.92"
+            />
+            <circle cx="60" cy="60" r="6" fill="#ffffff" />
+            <defs>
+              <radialGradient id="northGrad" cx="0.5" cy="0.5" r="0.5">
+                <stop offset="0%" stop-color="#fffdf4" />
+                <stop offset="45%" stop-color="#f7da92" />
+                <stop offset="100%" stop-color="#d49e44" stop-opacity="0.65" />
+              </radialGradient>
+            </defs>
+          </svg>
+        </button>
+
+        <span class="north-star-prompt">Tap the North Star to begin</span>
+      </section>
+    </div>
+
+    <script>
+      (function () {
+        'use strict';
+
+        // ─── Star Catalog: 20 Stars (10 Pisces + 10 Capricorn) ──────────────
+        const PISCES_CENTER_YAW = -0.38;
+        const CAPRICORN_CENTER_YAW = 0.38;
+        // +45° altitude so constellations sit genuinely high up in the night sky
+        const BASE_PITCH = 0.785;
+
+        const STARS = [
+          // ── PISCES (10 stars) ─────────────────────────────────────────────
+          {
+            id: 'psc-1',
+            index: 1,
+            constellation: 'pisces',
+            constellationName: 'Pisces',
+            name: 'Alrescha',
+            bayer: 'α Piscium · The Cord',
+            yaw: PISCES_CENTER_YAW + 0.08,
+            pitch: BASE_PITCH - 0.18,
+            mag: '3.82',
+            dist: '139 ly',
+            color: '#d8ecff',
+            primary: true,
+            reason: 'Because you are the golden knot that ties all my wild, wandering dreams gently back to earth.',
+          },
+          {
+            id: 'psc-2',
+            index: 2,
+            constellation: 'pisces',
+            constellationName: 'Pisces',
+            name: 'Alpherg',
+            bayer: 'η Piscium',
+            yaw: PISCES_CENTER_YAW + 0.16,
+            pitch: BASE_PITCH + 0.08,
+            mag: '3.62',
+            dist: '350 ly',
+            color: '#ffe8b8',
+            primary: true,
+            reason: 'Because the way you listen — really listen, without rushing a single word — makes me feel completely safe.',
+          },
+          {
+            id: 'psc-3',
+            index: 3,
+            constellation: 'pisces',
+            constellationName: 'Pisces',
+            name: 'Torcular',
+            bayer: 'ο Piscium',
+            yaw: PISCES_CENTER_YAW + 0.12,
+            pitch: BASE_PITCH - 0.05,
+            mag: '4.26',
+            dist: '280 ly',
+            color: '#ffe2aa',
+            primary: false,
+            reason: 'Because you turn ordinary errands and quiet Tuesday evenings into memories I never want to forget.',
+          },
+          {
+            id: 'psc-4',
+            index: 4,
+            constellation: 'pisces',
+            constellationName: 'Pisces',
+            name: 'Upsilon',
+            bayer: 'υ Piscium',
+            yaw: PISCES_CENTER_YAW + 0.21,
+            pitch: BASE_PITCH + 0.24,
+            mag: '4.74',
+            dist: '311 ly',
+            color: '#e5f0ff',
+            primary: false,
+            reason: 'Because you know when I need a quiet hug and when I need you to make me laugh until my ribs ache.',
+          },
+          {
+            id: 'psc-5',
+            index: 5,
+            constellation: 'pisces',
+            constellationName: 'Pisces',
+            name: 'Tau',
+            bayer: 'τ Piscium',
+            yaw: PISCES_CENTER_YAW + 0.12,
+            pitch: BASE_PITCH + 0.30,
+            mag: '4.51',
+            dist: '170 ly',
+            color: '#ffd69f',
+            primary: false,
+            reason: 'Because your steady patience calms every storm inside my mind without you ever asking for credit.',
+          },
+          {
+            id: 'psc-6',
+            index: 6,
+            constellation: 'pisces',
+            constellationName: 'Pisces',
+            name: 'Phi',
+            bayer: 'φ Piscium',
+            yaw: PISCES_CENTER_YAW + 0.07,
+            pitch: BASE_PITCH + 0.20,
+            mag: '4.67',
+            dist: '378 ly',
+            color: '#ffdba8',
+            primary: false,
+            reason: 'Because your laugh is still my favorite sound in the entire world, especially right before it turns into a grin.',
+          },
+          {
+            id: 'psc-7',
+            index: 7,
+            constellation: 'pisces',
+            constellationName: 'Pisces',
+            name: 'Kaht',
+            bayer: 'ε Piscium',
+            yaw: PISCES_CENTER_YAW - 0.05,
+            pitch: BASE_PITCH - 0.06,
+            mag: '4.28',
+            dist: '182 ly',
+            color: '#ffdca8',
+            primary: false,
+            reason: 'Because even on the hardest days, looking at your face instantly reminds me that everything will be okay.',
+          },
+          {
+            id: 'psc-8',
+            index: 8,
+            constellation: 'pisces',
+            constellationName: 'Pisces',
+            name: 'Omega',
+            bayer: 'ω Piscium',
+            yaw: PISCES_CENTER_YAW - 0.15,
+            pitch: BASE_PITCH + 0.06,
+            mag: '4.03',
+            dist: '104 ly',
+            color: '#f7f4e8',
+            primary: false,
+            reason: 'Because you love me with honesty, loyalty, and a quiet devotion that shows up in a hundred tiny ways.',
+          },
+          {
+            id: 'psc-9',
+            index: 9,
+            constellation: 'pisces',
+            constellationName: 'Pisces',
+            name: 'Gamma',
+            bayer: 'γ Piscium',
+            yaw: PISCES_CENTER_YAW - 0.26,
+            pitch: BASE_PITCH + 0.01,
+            mag: '3.70',
+            dist: '138 ly',
+            color: '#ffe4b0',
+            primary: true,
+            reason: 'Because you make dreaming about the future feel exciting instead of scary — every plan is better with you in it.',
+          },
+          {
+            id: 'psc-10',
+            index: 10,
+            constellation: 'pisces',
+            constellationName: 'Pisces',
+            name: 'Fumalsamakah',
+            bayer: 'β Piscium',
+            yaw: PISCES_CENTER_YAW - 0.20,
+            pitch: BASE_PITCH - 0.09,
+            mag: '4.53',
+            dist: '410 ly',
+            color: '#c2ddff',
+            primary: false,
+            reason: 'Because somehow, out of billions of people and infinite stars, I got to swim through this life beside you.',
+          },
+
+          // ── CAPRICORN (10 stars) ──────────────────────────────────────────
+          {
+            id: 'cap-1',
+            index: 11,
+            constellation: 'capricorn',
+            constellationName: 'Capricorn',
+            name: 'Deneb Algedi',
+            bayer: 'δ Capricorni',
+            yaw: CAPRICORN_CENTER_YAW - 0.15,
+            pitch: BASE_PITCH + 0.09,
+            mag: '2.81',
+            dist: '38.7 ly',
+            color: '#eef5ff',
+            primary: true,
+            reason: 'Because your quiet strength is breathtaking — you carry so much with grace, grit, and a kind heart.',
+          },
+          {
+            id: 'cap-2',
+            index: 12,
+            constellation: 'capricorn',
+            constellationName: 'Capricorn',
+            name: 'Nashira',
+            bayer: 'γ Capricorni',
+            yaw: CAPRICORN_CENTER_YAW - 0.08,
+            pitch: BASE_PITCH + 0.06,
+            mag: '3.69',
+            dist: '139 ly',
+            color: '#f8f8ff',
+            primary: true,
+            reason: 'Because you are the "bearer of good tidings" in my life — you bring warmth into every room you enter.',
+          },
+          {
+            id: 'cap-3',
+            index: 13,
+            constellation: 'capricorn',
+            constellationName: 'Capricorn',
+            name: 'Iota',
+            bayer: 'ι Capricorni',
+            yaw: CAPRICORN_CENTER_YAW + 0.01,
+            pitch: BASE_PITCH + 0.02,
+            mag: '4.28',
+            dist: '197 ly',
+            color: '#ffe8b8',
+            primary: false,
+            reason: 'Because I admire how deeply you care about the people you love and how hard you work to protect them.',
+          },
+          {
+            id: 'cap-4',
+            index: 14,
+            constellation: 'capricorn',
+            constellationName: 'Capricorn',
+            name: 'Theta',
+            bayer: 'θ Capricorni',
+            yaw: CAPRICORN_CENTER_YAW + 0.10,
+            pitch: BASE_PITCH + 0.03,
+            mag: '4.07',
+            dist: '162 ly',
+            color: '#dcebff',
+            primary: false,
+            reason: 'Because your dry humor catches me completely off guard at the exact moment I need it most.',
+          },
+          {
+            id: 'cap-5',
+            index: 15,
+            constellation: 'capricorn',
+            constellationName: 'Capricorn',
+            name: 'Algedi',
+            bayer: 'α² Capricorni',
+            yaw: CAPRICORN_CENTER_YAW + 0.23,
+            pitch: BASE_PITCH + 0.16,
+            mag: '3.58',
+            dist: '109 ly',
+            color: '#ffe5af',
+            primary: true,
+            reason: 'Because you climb every mountain we face with me, never letting go of my hand on the steep parts.',
+          },
+          {
+            id: 'cap-6',
+            index: 16,
+            constellation: 'capricorn',
+            constellationName: 'Capricorn',
+            name: 'Dabih',
+            bayer: 'β Capricorni',
+            yaw: CAPRICORN_CENTER_YAW + 0.22,
+            pitch: BASE_PITCH + 0.04,
+            mag: '3.05',
+            dist: '328 ly',
+            color: '#ffdba2',
+            primary: true,
+            reason: 'Because you have the rarest mix of grounded wisdom and hidden softness — and I get to see both sides.',
+          },
+          {
+            id: 'cap-7',
+            index: 17,
+            constellation: 'capricorn',
+            constellationName: 'Capricorn',
+            name: 'Psi',
+            bayer: 'ψ Capricorni',
+            yaw: CAPRICORN_CENTER_YAW + 0.13,
+            pitch: BASE_PITCH - 0.14,
+            mag: '4.13',
+            dist: '47.9 ly',
+            color: '#fff6e0',
+            primary: false,
+            reason: 'Because when you promise something, I know with my whole heart that I can count on it.',
+          },
+          {
+            id: 'cap-8',
+            index: 18,
+            constellation: 'capricorn',
+            constellationName: 'Capricorn',
+            name: 'Omega',
+            bayer: 'ω Capricorni',
+            yaw: CAPRICORN_CENTER_YAW + 0.04,
+            pitch: BASE_PITCH - 0.20,
+            mag: '4.11',
+            dist: '630 ly',
+            color: '#ffba7c',
+            primary: false,
+            reason: 'Because you never try to dim my light — instead, you cheer louder for me than anyone else ever has.',
+          },
+          {
+            id: 'cap-9',
+            index: 19,
+            constellation: 'capricorn',
+            constellationName: 'Capricorn',
+            name: 'Marakk',
+            bayer: 'ζ Capricorni',
+            yaw: CAPRICORN_CENTER_YAW - 0.06,
+            pitch: BASE_PITCH - 0.11,
+            mag: '3.74',
+            dist: '386 ly',
+            color: '#ffe6ae',
+            primary: false,
+            reason: 'Because home isn’t a place on a map anymore — home is wherever I hear your voice and see your smile.',
+          },
+          {
+            id: 'cap-10',
+            index: 20,
+            constellation: 'capricorn',
+            constellationName: 'Capricorn',
+            name: 'Castra',
+            bayer: 'ε Capricorni',
+            yaw: CAPRICORN_CENTER_YAW - 0.13,
+            pitch: BASE_PITCH - 0.03,
+            mag: '4.51',
+            dist: '660 ly',
+            color: '#b8d7ff',
+            primary: false,
+            reason: 'Because if I had to choose you again in every lifetime and under every sky, I would choose you every single time.',
+          },
+        ];
+
+        const STAR_MAP = Object.fromEntries(STARS.map((s) => [s.id, s]));
+
+        const CONSTELLATION_EDGES = [
+          // Pisces
+          ['psc-5', 'psc-4'],
+          ['psc-4', 'psc-6'],
+          ['psc-6', 'psc-5'],
+          ['psc-4', 'psc-2'],
+          ['psc-2', 'psc-3'],
+          ['psc-3', 'psc-1'],
+          ['psc-1', 'psc-7'],
+          ['psc-7', 'psc-8'],
+          ['psc-8', 'psc-9'],
+          ['psc-9', 'psc-10'],
+          ['psc-10', 'psc-7'],
+          // Capricorn
+          ['cap-1', 'cap-2'],
+          ['cap-2', 'cap-3'],
+          ['cap-3', 'cap-4'],
+          ['cap-4', 'cap-5'],
+          ['cap-5', 'cap-6'],
+          ['cap-6', 'cap-7'],
+          ['cap-7', 'cap-8'],
+          ['cap-8', 'cap-9'],
+          ['cap-9', 'cap-10'],
+          ['cap-10', 'cap-1'],
+          ['cap-2', 'cap-10'],
+        ];
+
+        const CONSTELLATION_META = [
+          {
+            id: 'pisces',
+            name: 'Pisces',
+            subtitle: 'The Fishes',
+            centerYaw: PISCES_CENTER_YAW - 0.02,
+            centerPitch: BASE_PITCH + 0.08,
+            color: '#9fd0ff',
+            artPaths: [
+              // Western Fish silhouette
+              {
+                closed: true,
+                points: [
+                  [PISCES_CENTER_YAW - 0.30, BASE_PITCH + 0.02],
+                  [PISCES_CENTER_YAW - 0.22, BASE_PITCH + 0.11],
+                  [PISCES_CENTER_YAW - 0.11, BASE_PITCH + 0.08],
+                  [PISCES_CENTER_YAW - 0.04, BASE_PITCH - 0.02],
+                  [PISCES_CENTER_YAW - 0.12, BASE_PITCH - 0.11],
+                  [PISCES_CENTER_YAW - 0.24, BASE_PITCH - 0.11],
+                ],
+              },
+              // Northern Fish silhouette
+              {
+                closed: true,
+                points: [
+                  [PISCES_CENTER_YAW + 0.12, BASE_PITCH + 0.34],
+                  [PISCES_CENTER_YAW + 0.25, BASE_PITCH + 0.25],
+                  [PISCES_CENTER_YAW + 0.19, BASE_PITCH + 0.14],
+                  [PISCES_CENTER_YAW + 0.08, BASE_PITCH + 0.16],
+                  [PISCES_CENTER_YAW + 0.03, BASE_PITCH + 0.26],
+                ],
+              },
+              // Billowing ribbon cord
+              {
+                closed: false,
+                dashed: true,
+                points: [
+                  [PISCES_CENTER_YAW - 0.04, BASE_PITCH - 0.02],
+                  [PISCES_CENTER_YAW + 0.02, BASE_PITCH - 0.12],
+                  [PISCES_CENTER_YAW + 0.08, BASE_PITCH - 0.18],
+                  [PISCES_CENTER_YAW + 0.15, BASE_PITCH - 0.05],
+                  [PISCES_CENTER_YAW + 0.19, BASE_PITCH + 0.14],
+                ],
+              },
+            ],
+          },
+          {
+            id: 'capricorn',
+            name: 'Capricorn',
+            subtitle: 'The Sea-Goat',
+            centerYaw: CAPRICORN_CENTER_YAW + 0.04,
+            centerPitch: BASE_PITCH - 0.01,
+            color: '#ecc57a',
+            artPaths: [
+              // Sweeping Sea-Goat body & horn curve
+              {
+                closed: false,
+                points: [
+                  [CAPRICORN_CENTER_YAW + 0.27, BASE_PITCH + 0.25],
+                  [CAPRICORN_CENTER_YAW + 0.25, BASE_PITCH + 0.16],
+                  [CAPRICORN_CENTER_YAW + 0.26, BASE_PITCH + 0.03],
+                  [CAPRICORN_CENTER_YAW + 0.16, BASE_PITCH - 0.14],
+                  [CAPRICORN_CENTER_YAW + 0.04, BASE_PITCH - 0.24],
+                  [CAPRICORN_CENTER_YAW - 0.08, BASE_PITCH - 0.15],
+                  [CAPRICORN_CENTER_YAW - 0.19, BASE_PITCH - 0.01],
+                  [CAPRICORN_CENTER_YAW - 0.23, BASE_PITCH + 0.12],
+                  [CAPRICORN_CENTER_YAW - 0.12, BASE_PITCH + 0.10],
+                  [CAPRICORN_CENTER_YAW + 0.01, BASE_PITCH + 0.06],
+                  [CAPRICORN_CENTER_YAW + 0.13, BASE_PITCH + 0.07],
+                  [CAPRICORN_CENTER_YAW + 0.24, BASE_PITCH + 0.16],
+                ],
+              },
+              // Tail flourish
+              {
+                closed: true,
+                dashed: true,
+                points: [
+                  [CAPRICORN_CENTER_YAW - 0.17, BASE_PITCH + 0.09],
+                  [CAPRICORN_CENTER_YAW - 0.26, BASE_PITCH + 0.07],
+                  [CAPRICORN_CENTER_YAW - 0.22, BASE_PITCH + 0.15],
+                ],
+              },
+            ],
+          },
+        ];
+
+        // Deterministic PRNG for steady ambient starfield
+        function mulberry32(seed) {
+          let a = seed >>> 0;
+          return function () {
+            a |= 0;
+            a = (a + 0x6d2b79f5) | 0;
+            let t = Math.imul(a ^ (a >>> 15), 1 | a);
+            t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+            return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+          };
+        }
+
+        const rand = mulberry32(20261225);
+        const AMBIENT_STARS = [];
+        const SPECTRAL = ['#d1e8ff', '#edf4ff', '#fff7e8', '#ffdfab', '#ffc79a'];
+        for (let i = 0; i < 900; i++) {
+          AMBIENT_STARS.push({
+            yaw: (rand() - 0.5) * Math.PI * 2,
+            pitch: Math.asin(rand() * 2 - 1),
+            r: 0.45 + Math.pow(rand(), 3) * 1.85,
+            a: 0.18 + Math.pow(rand(), 2.2) * 0.72,
+            color: SPECTRAL[Math.floor(rand() * SPECTRAL.length)],
+            speed: 0.5 + rand() * 2.1,
+            phase: rand() * Math.PI * 2,
+          });
+        }
+
+        // ─── State & Persistence ───────────────────────────────────────────
+        const STORAGE_KEY = 'pisces_capricorn_discovered_v1';
+        let discoveredIds = new Set();
+        try {
+          const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+          if (Array.isArray(saved)) saved.forEach((id) => discoveredIds.add(id));
+        } catch (_) {}
+
+        let isArMode = false;
+        let hasCameraFeed = false;
+        let arCameraStream = null;
+        let hasGyroData = false;
+        let gyroListenerBound = false;
+        let sensorModeLabel = 'DRAG / PAN';
+        let showCelestialGrid = true;
+        let showConstellationArt = true;
+        let isNightVision = false;
+        let lockedStarId = null;
+        let hoveredStarId = null;
+        let activeModalStarId = null;
+        let keepsakeShownOnce = discoveredIds.size === STARS.length;
+        let drawerFilter = 'all';
+        let introActive = true;
+        let introStep = 0;
+        let introOpeningWindow = false;
+        let hasUserInteracted = false;
+
+        // World-locked 3D camera rotation state (3x3 row-major matrices; camera looks along -Z)
+        let currentCamMatrix = [1, 0, 0, 0, 1, 0, 0, 0, 1];
+        let targetCamMatrix = [1, 0, 0, 0, 1, 0, 0, 0, 1];
+        let calibrationMatrix = [1, 0, 0, 0, 1, 0, 0, 0, 1];
+        let latestSensorMatrix = null;
+        let dragYawDelta = 0;
+        let dragPitchDelta = 0;
+        let targetYaw = 0;
+        let targetPitch = BASE_PITCH;
+        let lastHeadingDeg = 0;
+        let lastPitchDeg = (BASE_PITCH * 180) / Math.PI;
+        let fovScale = 0.92;
+        let targetFovScale = 0.92;
+        let screenHits = [];
+        let shootingStars = [];
+
+        // Pointer state
+        const activePointers = new Map();
+        let isDragging = false;
+        let dragMoved = false;
+        let dragStartX = 0;
+        let dragStartY = 0;
+        let lastDragX = 0;
+        let lastDragY = 0;
+        let pinchStartDist = 1;
+        let pinchStartFov = 0.92;
+
+        // Snow & Stardust particles
+        const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        const snowFlakes = [];
+        for (let i = 0; i < 85; i++) {
+          snowFlakes.push({
+            x: Math.random(),
+            y: Math.random(),
+            r: 0.9 + Math.random() * 2.4,
+            vy: 0.04 + Math.random() * 0.09,
+            vx: -0.015 + Math.random() * 0.03,
+            sway: Math.random() * Math.PI * 2,
+            alpha: 0.25 + Math.random() * 0.65,
+          });
+        }
+        let burstParticles = [];
+
+        // ─── DOM References ────────────────────────────────────────────────
+        const arVideo = document.getElementById('arCameraVideo');
+        const skyCanvas = document.getElementById('skyCanvas');
+        const skyCtx = skyCanvas.getContext('2d');
+        const compassCanvas = document.getElementById('compassTapeCanvas');
+        const compassCtx = compassCanvas.getContext('2d');
+        const arTelemetryText = document.getElementById('arTelemetryText');
+        const arSensorBadge = document.getElementById('arSensorBadge');
+        const sensorDot = document.getElementById('sensorDot');
+        const toggleArBtn = document.getElementById('toggleArBtn');
+        const toggleArLabel = document.getElementById('toggleArLabel');
+        const replayIntroBtn = document.getElementById('replayIntroBtn');
+        const progressBtn = document.getElementById('progressBtn');
+        const progressText = document.getElementById('progressText');
+        const recenterArBtn = document.getElementById('recenterArBtn');
+        const toggleGridBtn = document.getElementById('toggleGridBtn');
+        const toggleArtBtn = document.getElementById('toggleArtBtn');
+        const toggleNightBtn = document.getElementById('toggleNightBtn');
+        const openReasonsBtn = document.getElementById('openReasonsBtn');
+        const skyHint = document.getElementById('skyHint');
+        const starTooltip = document.getElementById('starTooltip');
+        const tooltipTitle = document.getElementById('tooltipTitle');
+        const tooltipSub = document.getElementById('tooltipSub');
+        const toastEl = document.getElementById('toast');
+
+        const reasonModal = document.getElementById('reasonModal');
+        const closeReasonModalBtn = document.getElementById('closeReasonModalBtn');
+        const reasonKicker = document.getElementById('reasonKicker');
+        const reasonTitle = document.getElementById('reasonTitle');
+        const reasonBayer = document.getElementById('reasonBayer');
+        const reasonNumber = document.getElementById('reasonNumber');
+        const reasonQuote = document.getElementById('reasonQuote');
+        const reasonMeta = document.getElementById('reasonMeta');
+        const prevStarBtn = document.getElementById('prevStarBtn');
+        const nextStarBtn = document.getElementById('nextStarBtn');
+        const centerLockedBtn = document.getElementById('centerLockedBtn');
+
+        const keepsakeModal = document.getElementById('keepsakeModal');
+        const closeKeepsakeBtn = document.getElementById('closeKeepsakeBtn');
+        const keepExploringBtn = document.getElementById('keepExploringBtn');
+
+        const reasonsDrawer = document.getElementById('reasonsDrawer');
+        const closeDrawerBtn = document.getElementById('closeDrawerBtn');
+        const drawerCount = document.getElementById('drawerCount');
+        const drawerList = document.getElementById('drawerList');
+        const drawerTabs = Array.from(document.querySelectorAll('.drawer-tab'));
+
+        const introOverlay = document.getElementById('introOverlay');
+        const introSnowCanvas = document.getElementById('introSnowCanvas');
+        const snowCtx = introSnowCanvas.getContext('2d');
+        const introBurstCanvas = document.getElementById('introBurstCanvas');
+        const burstCtx = introBurstCanvas.getContext('2d');
+        const introStep0 = document.getElementById('introStep0');
+        const introStep1 = document.getElementById('introStep1');
+        const introStep2 = document.getElementById('introStep2');
+        const readyStep0Btn = document.getElementById('readyStep0Btn');
+        const windowStage = document.getElementById('windowStage');
+        const openWindowBtn = document.getElementById('openWindowBtn');
+        const northStarBtn = document.getElementById('northStarBtn');
+
+        // ─── 3x3 Matrix Math Helpers (row-major) ───────────────────────────
+        function wrapAngle(a) {
+          while (a > Math.PI) a -= Math.PI * 2;
+          while (a < -Math.PI) a += Math.PI * 2;
+          return a;
+        }
+
+        function wrapDegrees(d) {
+          let r = d % 360;
+          if (r < 0) r += 360;
+          return r;
+        }
+
+        function mat3Identity() {
+          return [1, 0, 0, 0, 1, 0, 0, 0, 1];
+        }
+
+        function mat3Multiply(A, B) {
+          return [
+            A[0] * B[0] + A[1] * B[3] + A[2] * B[6],
+            A[0] * B[1] + A[1] * B[4] + A[2] * B[7],
+            A[0] * B[2] + A[1] * B[5] + A[2] * B[8],
+            A[3] * B[0] + A[4] * B[3] + A[5] * B[6],
+            A[3] * B[1] + A[4] * B[4] + A[5] * B[7],
+            A[3] * B[2] + A[4] * B[5] + A[5] * B[8],
+            A[6] * B[0] + A[7] * B[3] + A[8] * B[6],
+            A[6] * B[1] + A[7] * B[4] + A[8] * B[7],
+            A[6] * B[2] + A[7] * B[5] + A[8] * B[8],
+          ];
+        }
+
+        function mat3Transpose(M) {
+          return [M[0], M[3], M[6], M[1], M[4], M[7], M[2], M[5], M[8]];
+        }
+
+        function mat3MulVec(M, v) {
+          return [
+            M[0] * v[0] + M[1] * v[1] + M[2] * v[2],
+            M[3] * v[0] + M[4] * v[1] + M[5] * v[2],
+            M[6] * v[0] + M[7] * v[1] + M[8] * v[2],
+          ];
+        }
+
+        function rotAxisAngle(ax, ay, az, rad) {
+          const c = Math.cos(rad);
+          const s = Math.sin(rad);
+          const t = 1 - c;
+          return [
+            t * ax * ax + c, t * ax * ay - s * az, t * ax * az + s * ay,
+            t * ax * ay + s * az, t * ay * ay + c, t * ay * az - s * ax,
+            t * ax * az - s * ay, t * ay * az + s * ax, t * az * az + c,
+          ];
+        }
+
+        function deviceOrientationToMatrix(alphaDeg, betaDeg, gammaDeg) {
+          const deg2rad = Math.PI / 180;
+          const alpha = (alphaDeg || 0) * deg2rad;
+          const beta = (betaDeg || 0) * deg2rad;
+          const gamma = (gammaDeg || 0) * deg2rad;
+          const cA = Math.cos(alpha), sA = Math.sin(alpha);
+          const cB = Math.cos(beta), sB = Math.sin(beta);
+          const cG = Math.cos(gamma), sG = Math.sin(gamma);
+          const Rz = [cA, -sA, 0, sA, cA, 0, 0, 0, 1];
+          const Rx = [1, 0, 0, 0, cB, -sB, 0, sB, cB];
+          const Ry = [cG, 0, sG, 0, 1, 0, -sG, 0, cG];
+          return mat3Multiply(mat3Multiply(Rz, Rx), Ry);
+        }
+
+        function getScreenOrientationRad() {
+          let angle = 0;
+          if (screen.orientation && typeof screen.orientation.angle === 'number') {
+            angle = screen.orientation.angle;
+          } else if (typeof window.orientation === 'number') {
+            angle = window.orientation;
+          }
+          return (angle * Math.PI) / 180;
+        }
+
+        function lerpMatrix(A, B, t) {
+          const out = new Array(9);
+          for (let i = 0; i < 9; i++) out[i] = A[i] + (B[i] - A[i]) * t;
+          let c0 = [out[0], out[3], out[6]];
+          let c1 = [out[1], out[4], out[7]];
+          const len0 = Math.hypot(c0[0], c0[1], c0[2]) || 1;
+          c0 = [c0[0] / len0, c0[1] / len0, c0[2] / len0];
+          const d01 = c0[0] * c1[0] + c0[1] * c1[1] + c0[2] * c1[2];
+          c1 = [c1[0] - d01 * c0[0], c1[1] - d01 * c0[1], c1[2] - d01 * c0[2]];
+          const len1 = Math.hypot(c1[0], c1[1], c1[2]) || 1;
+          c1 = [c1[0] / len1, c1[1] / len1, c1[2] / len1];
+          const c2 = [
+            c0[1] * c1[2] - c0[2] * c1[1],
+            c0[2] * c1[0] - c0[0] * c1[2],
+            c0[0] * c1[1] - c0[1] * c1[0],
+          ];
+          return [c0[0], c1[0], c2[0], c0[1], c1[1], c2[1], c0[2], c1[2], c2[2]];
+        }
+
+        function skyAnglesToWorldVec(yaw, pitch) {
+          const cosP = Math.cos(pitch);
+          return [cosP * Math.sin(yaw), Math.sin(pitch), -cosP * Math.cos(yaw)];
+        }
+
+        function projectSkyPoint(yaw, pitch, worldToCam, width, height) {
+          const worldVec = skyAnglesToWorldVec(yaw, pitch);
+          const camVec = mat3MulVec(worldToCam, worldVec);
+          const rx = camVec[0];
+          const ry = camVec[1];
+          const depth = -camVec[2];
+          const fov = Math.min(width, height) * fovScale;
+          if (depth <= 0.05) {
+            return { x: rx < 0 ? -999 : width + 999, y: height * 0.5 - ry * fov, visible: false, fx: rx, fy: ry, fz: depth };
+          }
+          return {
+            x: width * 0.5 + (rx / depth) * fov,
+            y: height * 0.5 - (ry / depth) * fov,
+            visible: true,
+            fx: rx,
+            fy: ry,
+            fz: depth,
+          };
+        }
+
+        // Initialize camera looking directly toward Pisces & Capricorn
+        targetCamMatrix = mat3Multiply(rotAxisAngle(0, 1, 0, -targetYaw), rotAxisAngle(1, 0, 0, targetPitch));
+        currentCamMatrix = targetCamMatrix.slice();
+
+        // ─── UI Feedback & Helpers ─────────────────────────────────────────
+        let toastTimer = null;
+        function showToast(msg) {
+          toastEl.textContent = msg;
+          toastEl.classList.add('show');
+          if (toastTimer) clearTimeout(toastTimer);
+          toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2600);
+        }
+
+        function updateSensorStatusUI() {
+          arSensorBadge.textContent = sensorModeLabel;
+          arSensorBadge.classList.toggle('live', hasGyroData);
+          sensorDot.classList.toggle('live', hasGyroData);
+        }
+
+        function updateProgressUI() {
+          progressText.textContent = discoveredIds.size + ' / ' + STARS.length;
+          drawerCount.textContent = discoveredIds.size + ' of ' + STARS.length + ' discovered';
+        }
+
+        function saveProgress() {
+          try {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(Array.from(discoveredIds)));
+          } catch (_) {}
+        }
+
+        // Converts W3C ENU Earth frame (+X=East, +Y=North, +Z=Up)
+        // into Sky World frame (+X=East, +Y=Up/Zenith, +Z=South, -Z=North).
+        const R_SKY_FROM_ENU = rotAxisAngle(1, 0, 0, -Math.PI * 0.5);
+
+        // ─── Gyroscope / Compass & AR Camera ───────────────────────────────
+        function onDeviceOrientation(e) {
+          if (e.alpha == null && e.beta == null && e.webkitCompassHeading == null) return;
+          hasGyroData = true;
+          const screenAngle = getScreenOrientationRad();
+          let alphaDeg = e.alpha || 0;
+          if (typeof e.webkitCompassHeading === 'number' && !Number.isNaN(e.webkitCompassHeading)) {
+            // Convert clockwise compass heading (0=N, 90=E) to W3C CCW alpha
+            alphaDeg = -e.webkitCompassHeading;
+            sensorModeLabel = 'GYRO + COMPASS';
+          } else {
+            sensorModeLabel = 'GYRO LOCK';
+          }
+          // Rear camera looks along -Z in device frame; rotate W3C Earth -> Sky World
+          const rEarthDev = deviceOrientationToMatrix(alphaDeg, e.beta || 0, e.gamma || 0);
+          const rScreen = rotAxisAngle(0, 0, 1, -screenAngle);
+          latestSensorMatrix = mat3Multiply(R_SKY_FROM_ENU, mat3Multiply(rEarthDev, rScreen));
+          updateSensorStatusUI();
+        }
+
+        async function requestGyro() {
+          if (typeof window === 'undefined' || !('DeviceOrientationEvent' in window)) return false;
+          try {
+            if (typeof DeviceOrientationEvent.requestPermission === 'function') {
+              const perm = await DeviceOrientationEvent.requestPermission();
+              if (perm !== 'granted') return false;
+            }
+            if (!gyroListenerBound) {
+              window.addEventListener('deviceorientationabsolute', onDeviceOrientation, true);
+              window.addEventListener('deviceorientation', onDeviceOrientation, true);
+              gyroListenerBound = true;
+            }
+            return true;
+          } catch (_) {
+            return false;
+          }
+        }
+
+        function unbindGyro() {
+          if (gyroListenerBound) {
+            window.removeEventListener('deviceorientationabsolute', onDeviceOrientation, true);
+            window.removeEventListener('deviceorientation', onDeviceOrientation, true);
+            gyroListenerBound = false;
+          }
+        }
+
+        async function startCamera() {
+          if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+            showToast('Camera unavailable — exploring in Drag / Pan mode');
+            return false;
+          }
+          try {
+            const stream = await navigator.mediaDevices.getUserMedia({
+              video: { facingMode: { ideal: 'environment' } },
+              audio: false,
+            });
+            arCameraStream = stream;
+            arVideo.srcObject = stream;
+            await arVideo.play().catch(() => {});
+            hasCameraFeed = true;
+            arVideo.classList.add('active');
+            return true;
+          } catch (_) {
+            hasCameraFeed = false;
+            arVideo.classList.remove('active');
+            showToast('Camera denied — sky view stays interactive via Drag / Pan');
+            return false;
+          }
+        }
+
+        function stopCamera() {
+          if (arCameraStream) {
+            arCameraStream.getTracks().forEach((t) => t.stop());
+            arCameraStream = null;
+          }
+          arVideo.srcObject = null;
+          arVideo.classList.remove('active');
+          hasCameraFeed = false;
+        }
+
+        function recenterArView() {
+          dragYawDelta = 0;
+          dragPitchDelta = 0;
+          if (hasGyroData && latestSensorMatrix) {
+            // Rotate ONLY horizontal yaw so the stars align directly in front of
+            // where you are facing while staying anchored UP in the night sky (+45°).
+            const fwd = mat3MulVec(latestSensorMatrix, [0, 0, -1]);
+            const az = Math.atan2(fwd[0], -fwd[2]);
+            calibrationMatrix = rotAxisAngle(0, 1, 0, -az);
+            const altDeg = Math.round((Math.asin(Math.max(-1, Math.min(1, fwd[1]))) * 180) / Math.PI);
+            if (altDeg < 18) {
+              showToast('Centered ahead — tilt camera up toward the sky');
+            } else {
+              showToast('Pisces & Capricorn centered in the sky ahead');
+            }
+          } else {
+            targetYaw = 0;
+            targetPitch = BASE_PITCH;
+            targetFovScale = 0.92;
+            calibrationMatrix = mat3Identity();
+            showToast('Sky recentered up on Pisces & Capricorn');
+          }
+        }
+
+        async function enableArMode() {
+          isArMode = true;
+          dragYawDelta = 0;
+          dragPitchDelta = 0;
+          calibrationMatrix = mat3Identity();
+          sensorModeLabel = 'DRAG / PAN';
+          updateSensorStatusUI();
+          toggleArBtn.setAttribute('aria-pressed', 'true');
+          toggleArBtn.classList.add('active');
+          toggleArLabel.textContent = 'Sky View';
+          const gyroOk = await requestGyro();
+          if (gyroOk) {
+            sensorModeLabel = 'GYRO LOCK';
+            updateSensorStatusUI();
+          }
+          const camOk = await startCamera();
+          if (camOk) showToast('Point your camera up at the night sky to find the stars');
+        }
+
+        function disableArMode() {
+          isArMode = false;
+          hasGyroData = false;
+          latestSensorMatrix = null;
+          calibrationMatrix = mat3Identity();
+          dragYawDelta = 0;
+          dragPitchDelta = 0;
+          sensorModeLabel = 'DRAG / PAN';
+          updateSensorStatusUI();
+          unbindGyro();
+          stopCamera();
+          toggleArBtn.setAttribute('aria-pressed', 'false');
+          toggleArBtn.classList.remove('active');
+          toggleArLabel.textContent = 'AR View';
+          showToast('Switched to Sky View');
+        }
+
+        // ─── Stardust Particle Burst ───────────────────────────────────────
+        function spawnBurst(x, y, count, colorBase) {
+          for (let i = 0; i < count; i++) {
+            const angle = Math.random() * Math.PI * 2;
+            const speed = 70 + Math.random() * 290;
+            burstParticles.push({
+              x,
+              y,
+              vx: Math.cos(angle) * speed,
+              vy: Math.sin(angle) * speed,
+              r: 1.2 + Math.random() * 3.1,
+              life: 0,
+              maxLife: 0.75 + Math.random() * 0.95,
+              color: i % 3 === 0 ? '#fffdf0' : colorBase || '#ecc57a',
+            });
+          }
+        }
+
+        // ─── Reason Modal & Discovery ──────────────────────────────────────
+        function openStarReason(starId) {
+          const star = STAR_MAP[starId];
+          if (!star) return;
+          lockedStarId = star.id;
+          activeModalStarId = star.id;
+
+          const newlyDiscovered = !discoveredIds.has(star.id);
+          if (newlyDiscovered) {
+            discoveredIds.add(star.id);
+            saveProgress();
+            updateProgressUI();
+            const hit = screenHits.find((h) => h.star.id === star.id);
+            if (hit) spawnBurst(hit.x, hit.y, 42, isNightVision ? '#f87171' : '#ecc57a');
+          }
+
+          reasonKicker.textContent = star.constellationName + ' · Star ' + star.index + ' of 20';
+          reasonTitle.textContent = star.name;
+          reasonBayer.textContent = star.bayer;
+          reasonNumber.textContent = 'Reason #' + String(star.index).padStart(2, '0');
+          reasonQuote.textContent = '“' + star.reason + '”';
+          reasonMeta.innerHTML =
+            '<span>Mag ' + star.mag + '</span>' +
+            '<span>Distance ' + star.dist + '</span>' +
+            '<span>' + discoveredIds.size + ' / 20 Unlocked</span>';
+
+          reasonModal.classList.remove('hidden');
+          renderDrawerList();
+
+          if (newlyDiscovered && discoveredIds.size === STARS.length && !keepsakeShownOnce) {
+            keepsakeShownOnce = true;
+            showToast('All 20 stars discovered! Close this card for your letter');
+          }
+        }
+
+        function closeReasonModal() {
+          reasonModal.classList.add('hidden');
+          if (discoveredIds.size === STARS.length && keepsakeShownOnce && !sessionStorage.getItem('keepsakeOpened')) {
+            sessionStorage.setItem('keepsakeOpened', '1');
+            keepsakeModal.classList.remove('hidden');
+          }
+        }
+
+        function stepModalStar(delta) {
+          if (!activeModalStarId) return;
+          const idx = STARS.findIndex((s) => s.id === activeModalStarId);
+          const next = STARS[(idx + delta + STARS.length) % STARS.length];
+          slewToStar(next);
+          openStarReason(next.id);
+        }
+
+        function slewToStar(star) {
+          if (hasGyroData && latestSensorMatrix) {
+            const forward = mat3MulVec(mat3Multiply(calibrationMatrix, latestSensorMatrix), [0, 0, -1]);
+            const curAz = Math.atan2(forward[0], -forward[2]);
+            const curAlt = Math.asin(Math.max(-1, Math.min(1, forward[1])));
+            dragYawDelta = wrapAngle(-(star.yaw - curAz));
+            dragPitchDelta = Math.max(-0.9, Math.min(0.9, star.pitch - curAlt));
+          } else {
+            targetYaw = wrapAngle(star.yaw);
+            targetPitch = Math.max(-0.5, Math.min(1.5, star.pitch));
+          }
+        }
+
+        function renderDrawerList() {
+          const items = STARS.filter((s) => drawerFilter === 'all' || s.constellation === drawerFilter);
+          drawerList.innerHTML = '';
+          items.forEach((star) => {
+            const found = discoveredIds.has(star.id);
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'drawer-item';
+            btn.innerHTML =
+              '<div style="min-width:0;">' +
+              '<div style="font-size:13.5px;font-weight:600;color:var(--text-main);display:flex;align-items:center;gap:7px;">' +
+              '<span style="color:' + (found ? 'var(--gold)' : 'var(--text-muted)') + ';">' + (found ? '✦' : '◇') + '</span>' +
+              '<span>' + star.name + '</span>' +
+              '</div>' +
+              '<div style="font-size:11.5px;color:var(--text-muted);margin-top:3px;line-height:1.45;">' +
+              (found ? star.reason : star.constellationName + ' · Tap to unlock this reason') +
+              '</div>' +
+              '</div>' +
+              '<span class="font-mono" style="font-size:10px;color:var(--text-muted);flex-shrink:0;">#' + String(star.index).padStart(2, '0') + '</span>';
+            btn.addEventListener('click', () => {
+              reasonsDrawer.classList.add('hidden');
+              slewToStar(star);
+              openStarReason(star.id);
+            });
+            drawerList.appendChild(btn);
+          });
+        }
+
+        // ─── 3-Step Christmas Intro Logic ──────────────────────────────────
+        function setIntroStep(step) {
+          introStep = step;
+          introStep0.classList.toggle('step-hidden', step !== 0);
+          introStep1.classList.toggle('step-hidden', step !== 1);
+          introStep2.classList.toggle('step-hidden', step !== 2);
+        }
+
+        function openIntroReplay() {
+          introActive = true;
+          introOpeningWindow = false;
+          windowStage.classList.remove('opening');
+          introOverlay.classList.remove('hidden', 'leaving');
+          setIntroStep(0);
+        }
+
+        function triggerWindowOpen() {
+          if (introOpeningWindow || introStep !== 1) return;
+          introOpeningWindow = true;
+          windowStage.classList.add('opening');
+          setTimeout(() => {
+            setIntroStep(2);
+          }, 980);
+        }
+
+        function triggerNorthStarBurst() {
+          const rect = northStarBtn.getBoundingClientRect();
+          spawnBurst(rect.left + rect.width * 0.5, rect.top + rect.height * 0.5, 130, '#ecc57a');
+          setTimeout(() => {
+            introOverlay.classList.add('leaving');
+            setTimeout(() => {
+              introOverlay.classList.add('hidden');
+              introActive = false;
+              showToast('Tap any glowing star in Pisces or Capricorn');
+            }, 680);
+          }, 340);
+        }
+
+        // ─── Canvas Drawing Helpers ────────────────────────────────────────
+        function resizeCanvasToDisplay(canvas, ctx) {
+          const rect = canvas.getBoundingClientRect();
+          const dpr = Math.min(window.devicePixelRatio || 1, 2);
+          const tw = Math.max(1, Math.round(rect.width * dpr));
+          const th = Math.max(1, Math.round(rect.height * dpr));
+          if (canvas.width !== tw || canvas.height !== th) {
+            canvas.width = tw;
+            canvas.height = th;
+          }
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+          return { w: rect.width, h: rect.height };
+        }
+
+        function strokeCurve(ctx, pts, closed) {
+          const segs = [];
+          let cur = [];
+          for (let i = 0; i < pts.length; i++) {
+            if (pts[i].visible) cur.push(pts[i]);
+            else if (cur.length > 0) {
+              segs.push(cur);
+              cur = [];
+            }
+          }
+          if (cur.length > 0) segs.push(cur);
+          const canClose = closed && segs.length === 1 && segs[0].length > 2;
+          for (let s = 0; s < segs.length; s++) {
+            const seg = segs[s];
+            if (seg.length < 2) continue;
+            ctx.beginPath();
+            if (canClose) {
+              const last = seg[seg.length - 1];
+              const first = seg[0];
+              ctx.moveTo((last.x + first.x) * 0.5, (last.y + first.y) * 0.5);
+              for (let i = 0; i < seg.length; i++) {
+                const a = seg[i];
+                const b = seg[(i + 1) % seg.length];
+                ctx.quadraticCurveTo(a.x, a.y, (a.x + b.x) * 0.5, (a.y + b.y) * 0.5);
+              }
+              ctx.closePath();
+            } else {
+              ctx.moveTo(seg[0].x, seg[0].y);
+              for (let i = 1; i < seg.length - 1; i++) {
+                ctx.quadraticCurveTo(seg[i].x, seg[i].y, (seg[i].x + seg[i + 1].x) * 0.5, (seg[i].y + seg[i + 1].y) * 0.5);
+              }
+              ctx.lineTo(seg[seg.length - 1].x, seg[seg.length - 1].y);
+            }
+            ctx.stroke();
+          }
+        }
+
+        function drawCompassTape() {
+          const { w, h } = resizeCanvasToDisplay(compassCanvas, compassCtx);
+          compassCtx.clearRect(0, 0, w, h);
+
+          const heading = wrapDegrees(lastHeadingDeg);
+          const pxPerDeg = w < 280 ? 3.1 : 3.7;
+          const halfSpan = w / (2 * pxPerDeg) + 10;
+          const start = Math.floor((heading - halfSpan) / 5) * 5;
+          const end = Math.ceil((heading + halfSpan) / 5) * 5;
+          const cards = { 0: 'N', 45: 'NE', 90: 'E', 135: 'SE', 180: 'S', 225: 'SW', 270: 'W', 315: 'NW' };
+
+          compassCtx.textAlign = 'center';
+          compassCtx.textBaseline = 'middle';
+
+          for (let d = start; d <= end; d += 5) {
+            const x = w * 0.5 + (d - heading) * pxPerDeg;
+            if (x < -16 || x > w + 16) continue;
+            const norm = wrapDegrees(d);
+            const fade = Math.max(0, 1 - Math.pow(Math.abs(x - w * 0.5) / (w * 0.5), 2.3));
+            const isCard = norm % 45 === 0;
+            const isMaj = norm % 30 === 0;
+
+            compassCtx.strokeStyle = isNightVision
+              ? 'rgba(248,113,113,' + ((isCard || isMaj ? 0.68 : 0.28) * fade) + ')'
+              : 'rgba(186,214,248,' + ((isCard || isMaj ? 0.6 : 0.24) * fade) + ')';
+            compassCtx.lineWidth = isCard ? 1.3 : 0.9;
+            compassCtx.beginPath();
+            compassCtx.moveTo(x, h - 1);
+            compassCtx.lineTo(x, h - (isCard ? 7 : isMaj ? 5.5 : 3.5));
+            compassCtx.stroke();
+
+            if (isCard || isMaj) {
+              const lbl = cards[norm] || String(norm).padStart(3, '0');
+              const primary = norm % 90 === 0;
+              compassCtx.font = (primary ? '600 10.5px' : '500 9px') + ' "IBM Plex Mono", monospace';
+              compassCtx.fillStyle = isNightVision
+                ? 'rgba(254,202,202,' + ((primary ? 0.95 : 0.65) * fade) + ')'
+                : primary
+                  ? 'rgba(236,197,122,' + (0.95 * fade) + ')'
+                  : 'rgba(209,222,244,' + (0.7 * fade) + ')';
+              compassCtx.fillText(lbl, x, h * 0.44);
+            }
+          }
+
+          // Constellation heading pips
+          const pips = [
+            { az: wrapDegrees((PISCES_CENTER_YAW * 180) / Math.PI), col: isNightVision ? '#f87171' : '#9fd0ff' },
+            { az: wrapDegrees((CAPRICORN_CENTER_YAW * 180) / Math.PI), col: isNightVision ? '#fca5a5' : '#ecc57a' },
+          ];
+          pips.forEach((p) => {
+            let delta = p.az - heading;
+            if (delta > 180) delta -= 360;
+            if (delta < -180) delta += 360;
+            const x = w * 0.5 + delta * pxPerDeg;
+            if (x > 8 && x < w - 8) {
+              compassCtx.save();
+              compassCtx.translate(x, h - 2);
+              compassCtx.rotate(Math.PI * 0.25);
+              compassCtx.fillStyle = p.col;
+              compassCtx.fillRect(-2.4, -2.4, 4.8, 4.8);
+              compassCtx.restore();
+            }
+          });
+
+          // Center lubber needle
+          const cx = w * 0.5;
+          compassCtx.fillStyle = isNightVision ? '#fecaca' : '#ecc57a';
+          compassCtx.beginPath();
+          compassCtx.moveTo(cx, 6);
+          compassCtx.lineTo(cx - 4, 0);
+          compassCtx.lineTo(cx + 4, 0);
+          compassCtx.closePath();
+          compassCtx.fill();
+        }
+
+        function drawRadarArrow(ctx, w, h, yaw, pitch, label, color, worldToCam) {
+          const wv = skyAnglesToWorldVec(yaw, pitch);
+          const cv = mat3MulVec(worldToCam, wv);
+          let dx = cv[0];
+          let dy = -cv[1];
+          const len = Math.hypot(dx, dy);
+          if (len < 1e-4) { dx = 1; dy = 0; }
+          else { dx /= len; dy /= len; }
+
+          const sepDeg = Math.round((Math.acos(Math.max(-1, Math.min(1, -cv[2]))) * 180) / Math.PI);
+          const cx = w * 0.5;
+          const cy = h * 0.5;
+          const tX = Math.abs(dx) > 1e-4 ? Math.max(40, cx - 34) / Math.abs(dx) : 9999;
+          const tY = Math.abs(dy) > 1e-4 ? Math.max(40, (dy < 0 ? cy - 135 : h - 95 - cy)) / Math.abs(dy) : 9999;
+          const t = Math.min(tX, tY);
+          const px = cx + dx * t;
+          const py = cy + dy * t;
+
+          ctx.save();
+          ctx.translate(px, py);
+          ctx.save();
+          ctx.rotate(Math.atan2(dy, dx));
+          ctx.strokeStyle = isNightVision ? '#fecaca' : color;
+          ctx.lineWidth = 2;
+          ctx.lineCap = 'round';
+          ctx.lineJoin = 'round';
+          ctx.beginPath();
+          ctx.moveTo(-6, -6);
+          ctx.lineTo(3, 0);
+          ctx.lineTo(-6, 6);
+          ctx.stroke();
+          ctx.restore();
+
+          ctx.font = '600 10px "IBM Plex Mono", monospace';
+          ctx.fillStyle = isNightVision ? 'rgba(254,202,202,0.92)' : color;
+          ctx.textAlign = dx > 0.3 ? 'right' : dx < -0.3 ? 'left' : 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(label + ' ' + sepDeg + '°', -dx * 16, -dy * 16);
+          ctx.restore();
+        }
+
+        function drawSky(timeSec) {
+          const { w, h } = resizeCanvasToDisplay(skyCanvas, skyCtx);
+          skyCtx.clearRect(0, 0, w, h);
+
+          // Update world-locked 3D camera matrix
+          if (hasGyroData && latestSensorMatrix) {
+            const dragRot = mat3Multiply(rotAxisAngle(0, 1, 0, dragYawDelta), rotAxisAngle(1, 0, 0, dragPitchDelta));
+            targetCamMatrix = mat3Multiply(mat3Multiply(calibrationMatrix, latestSensorMatrix), dragRot);
+          } else {
+            targetCamMatrix = mat3Multiply(rotAxisAngle(0, 1, 0, -targetYaw), rotAxisAngle(1, 0, 0, targetPitch));
+          }
+          currentCamMatrix = lerpMatrix(currentCamMatrix, targetCamMatrix, reducedMotion ? 0.5 : 0.16);
+          fovScale += (targetFovScale - fovScale) * 0.18;
+
+          const forward = mat3MulVec(currentCamMatrix, [0, 0, -1]);
+          const altRad = Math.asin(Math.max(-1, Math.min(1, forward[1])));
+          let azDeg = (Math.atan2(forward[0], -forward[2]) * 180) / Math.PI;
+          if (azDeg < 0) azDeg += 360;
+          lastHeadingDeg = azDeg;
+          lastPitchDeg = (altRad * 180) / Math.PI;
+
+          const azInt = Math.round(lastHeadingDeg) % 360;
+          const altInt = Math.round(lastPitchDeg);
+          arTelemetryText.textContent = 'AZ ' + String(azInt).padStart(3, '0') + '° • ALT ' + (altInt >= 0 ? '+' : '') + String(altInt).padStart(2, '0') + '°';
+
+          // Gentle live prompt if the camera or view drops below the night sky
+          if (!introActive && altInt < 18) {
+            skyHint.textContent = 'Tilt camera up at the sky ↑ to find Pisces & Capricorn';
+            skyHint.classList.remove('faded');
+          } else if (!introActive && !hasUserInteracted) {
+            skyHint.textContent = 'Pisces & Capricorn overhead · Tap any star to reveal a reason';
+          }
+
+          const worldToCam = mat3Transpose(currentCamMatrix);
+
+          // Background gradient or live camera scrim
+          if (hasCameraFeed) {
+            const scrim = skyCtx.createRadialGradient(w * 0.5, h * 0.5, Math.min(w, h) * 0.18, w * 0.5, h * 0.5, Math.max(w, h) * 0.85);
+            scrim.addColorStop(0, isNightVision ? 'rgba(18,2,4,0.25)' : 'rgba(4,9,20,0.24)');
+            scrim.addColorStop(1, isNightVision ? 'rgba(8,1,2,0.6)' : 'rgba(2,5,14,0.58)');
+            skyCtx.fillStyle = scrim;
+            skyCtx.fillRect(0, 0, w, h);
+          } else {
+            const bg = skyCtx.createLinearGradient(0, 0, 0, h);
+            if (isNightVision) {
+              bg.addColorStop(0, '#050101');
+              bg.addColorStop(0.55, '#0c0203');
+              bg.addColorStop(1, '#1a0406');
+            } else {
+              bg.addColorStop(0, '#030610');
+              bg.addColorStop(0.45, '#070f22');
+              bg.addColorStop(0.84, '#0c1833');
+              bg.addColorStop(1, '#13213e');
+            }
+            skyCtx.fillStyle = bg;
+            skyCtx.fillRect(0, 0, w, h);
+          }
+
+          // Ambient field stars (world-locked)
+          skyCtx.save();
+          for (let i = 0; i < AMBIENT_STARS.length; i++) {
+            const s = AMBIENT_STARS[i];
+            const p = projectSkyPoint(s.yaw, s.pitch, worldToCam, w, h);
+            if (!p.visible || p.x < -6 || p.x > w + 6 || p.y < -6 || p.y > h + 6) continue;
+            const tw = reducedMotion ? 1 : 0.74 + 0.26 * Math.sin(timeSec * s.speed + s.phase);
+            skyCtx.globalAlpha = s.a * tw;
+            skyCtx.fillStyle = isNightVision ? '#ef4444' : s.color;
+            skyCtx.beginPath();
+            skyCtx.arc(p.x, p.y, s.r, 0, Math.PI * 2);
+            skyCtx.fill();
+          }
+          skyCtx.restore();
+
+          // Occasional subtle shooting star
+          if (!reducedMotion && !introActive && Math.random() < 0.004 && shootingStars.length < 1) {
+            shootingStars.push({
+              x: Math.random() * w * 0.7 + w * 0.1,
+              y: Math.random() * h * 0.35 + 40,
+              vx: 280 + Math.random() * 140,
+              vy: 120 + Math.random() * 90,
+              life: 0,
+              maxLife: 0.75,
+            });
+          }
+          for (let i = shootingStars.length - 1; i >= 0; i--) {
+            const st = shootingStars[i];
+            st.life += 0.016;
+            st.x += st.vx * 0.016;
+            st.y += st.vy * 0.016;
+            const alpha = Math.max(0, 1 - st.life / st.maxLife);
+            const g = skyCtx.createLinearGradient(st.x, st.y, st.x - st.vx * 0.22, st.y - st.vy * 0.22);
+            g.addColorStop(0, isNightVision ? 'rgba(254,202,202,' + alpha + ')' : 'rgba(255,244,210,' + alpha + ')');
+            g.addColorStop(1, 'rgba(255,255,255,0)');
+            skyCtx.strokeStyle = g;
+            skyCtx.lineWidth = 1.6;
+            skyCtx.beginPath();
+            skyCtx.moveTo(st.x, st.y);
+            skyCtx.lineTo(st.x - st.vx * 0.22, st.y - st.vy * 0.22);
+            skyCtx.stroke();
+            if (st.life >= st.maxLife) shootingStars.splice(i, 1);
+          }
+
+          // Celestial Grid & Horizon Cardinals
+          if (showCelestialGrid) {
+            const gridCol = isNightVision ? 'rgba(248,113,113,0.18)' : 'rgba(159,208,255,0.13)';
+            const horCol = isNightVision ? 'rgba(248,113,113,0.44)' : 'rgba(159,208,255,0.3)';
+            skyCtx.save();
+            [-15, 0, 15, 30, 45, 60, 75].forEach((deg) => {
+              const pts = [];
+              for (let i = 0; i <= 80; i++) {
+                pts.push(projectSkyPoint(-Math.PI + (i / 80) * Math.PI * 2, (deg * Math.PI) / 180, worldToCam, w, h));
+              }
+              skyCtx.strokeStyle = deg === 0 ? horCol : gridCol;
+              skyCtx.lineWidth = deg === 0 ? 1.2 : 0.8;
+              skyCtx.setLineDash(deg < 0 ? [4, 6] : []);
+              strokeCurve(skyCtx, pts, false);
+            });
+            skyCtx.setLineDash([]);
+            skyCtx.strokeStyle = gridCol;
+            skyCtx.lineWidth = 0.8;
+            for (let az = 0; az < 360; az += 30) {
+              const pts = [];
+              for (let alt = -45; alt <= 80; alt += 5) {
+                pts.push(projectSkyPoint((az * Math.PI) / 180, (alt * Math.PI) / 180, worldToCam, w, h));
+              }
+              strokeCurve(skyCtx, pts, false);
+            }
+            const cardDirs = [['N', 0], ['NE', 45], ['E', 90], ['SE', 135], ['S', 180], ['SW', 225], ['W', 270], ['NW', 315]];
+            skyCtx.textAlign = 'center';
+            skyCtx.textBaseline = 'middle';
+            cardDirs.forEach(([lbl, deg]) => {
+              const p = projectSkyPoint((deg * Math.PI) / 180, 0, worldToCam, w, h);
+              if (!p.visible || p.x < -20 || p.x > w + 20) return;
+              skyCtx.font = (deg % 90 === 0 ? '600 11px' : '500 9.5px') + ' "IBM Plex Mono", monospace';
+              skyCtx.fillStyle = isNightVision ? 'rgba(254,202,202,0.75)' : deg % 90 === 0 ? 'rgba(236,197,122,0.88)' : 'rgba(186,214,248,0.52)';
+              skyCtx.fillText(lbl, p.x, p.y + 15);
+            });
+            skyCtx.restore();
+          }
+
+          // Constellation Silhouettes / Artwork
+          if (showConstellationArt) {
+            skyCtx.save();
+            CONSTELLATION_META.forEach((c) => {
+              c.artPaths.forEach((art) => {
+                const pts = art.points.map(([yaw, pitch]) => projectSkyPoint(yaw, pitch, worldToCam, w, h));
+                skyCtx.strokeStyle = isNightVision
+                  ? 'rgba(248,113,113,0.34)'
+                  : c.id === 'capricorn'
+                    ? 'rgba(236,197,122,0.34)'
+                    : 'rgba(159,208,255,0.32)';
+                skyCtx.lineWidth = 1.25;
+                skyCtx.setLineDash(art.dashed ? [4, 5] : []);
+                if (art.closed && pts.every((p) => p.visible)) {
+                  skyCtx.fillStyle = isNightVision
+                    ? 'rgba(239,68,68,0.04)'
+                    : c.id === 'capricorn'
+                      ? 'rgba(236,197,122,0.04)'
+                      : 'rgba(159,208,255,0.035)';
+                  skyCtx.beginPath();
+                  pts.forEach((p, idx) => (idx === 0 ? skyCtx.moveTo(p.x, p.y) : skyCtx.lineTo(p.x, p.y)));
+                  skyCtx.closePath();
+                  skyCtx.fill();
+                }
+                strokeCurve(skyCtx, pts, art.closed);
+              });
+            });
+            skyCtx.setLineDash([]);
+            skyCtx.restore();
+          }
+
+          // Pre-project all 20 stars
+          const projMap = {};
+          STARS.forEach((s) => {
+            projMap[s.id] = projectSkyPoint(s.yaw, s.pitch, worldToCam, w, h);
+          });
+
+          // Constellation Lines
+          skyCtx.save();
+          CONSTELLATION_EDGES.forEach(([aId, bId]) => {
+            const a = projMap[aId];
+            const b = projMap[bId];
+            if (!a || !b || !a.visible || !b.visible) return;
+            const isCap = aId.startsWith('cap');
+            skyCtx.strokeStyle = isNightVision
+              ? 'rgba(252,165,165,0.48)'
+              : isCap
+                ? 'rgba(236,197,122,0.5)'
+                : 'rgba(176,218,255,0.5)';
+            skyCtx.lineWidth = 1.15;
+            skyCtx.beginPath();
+            skyCtx.moveTo(a.x, a.y);
+            skyCtx.lineTo(b.x, b.y);
+            skyCtx.stroke();
+          });
+
+          // Constellation Titles + Off-screen radar arrows
+          CONSTELLATION_META.forEach((c) => {
+            const center = projectSkyPoint(c.centerYaw, c.centerPitch, worldToCam, w, h);
+            const onScreen = center.visible && center.x > 30 && center.x < w - 30 && center.y > 105 && center.y < h - 90;
+            if (onScreen) {
+              skyCtx.textAlign = 'center';
+              skyCtx.textBaseline = 'middle';
+              skyCtx.font = '600 22px "Cormorant Garamond", Georgia, serif';
+              skyCtx.strokeStyle = isNightVision ? 'rgba(10,1,2,0.75)' : 'rgba(4,8,18,0.78)';
+              skyCtx.lineWidth = 4;
+              skyCtx.strokeText(c.name.toUpperCase(), center.x, center.y - 6);
+              skyCtx.fillStyle = isNightVision ? 'rgba(254,202,202,0.9)' : 'rgba(246,241,226,0.92)';
+              skyCtx.fillText(c.name.toUpperCase(), center.x, center.y - 6);
+              skyCtx.font = 'italic 500 13px "Cormorant Garamond", Georgia, serif';
+              skyCtx.fillStyle = isNightVision ? 'rgba(248,113,113,0.7)' : c.color;
+              skyCtx.fillText(c.subtitle, center.x, center.y + 12);
+            } else if (!introActive) {
+              drawRadarArrow(skyCtx, w, h, c.centerYaw, c.centerPitch, c.name.toUpperCase(), c.color, worldToCam);
+            }
+          });
+          skyCtx.restore();
+
+          // Render the 20 Interactive Stars
+          screenHits = [];
+          STARS.forEach((star) => {
+            const p = projMap[star.id];
+            if (!p || !p.visible || p.x < -30 || p.x > w + 30 || p.y < -30 || p.y > h + 30) return;
+
+            const found = discoveredIds.has(star.id);
+            const isLocked = star.id === lockedStarId;
+            const isHovered = star.id === hoveredStarId;
+            const pulse = reducedMotion ? 1 : 0.88 + 0.16 * Math.sin(timeSec * (found ? 1.8 : 3.2) + star.index);
+            const coreR = (star.primary ? 4.4 : 3.3) * (isLocked ? 1.2 : 1);
+            const haloR = coreR * (found ? 5.6 : 7.2) * pulse;
+
+            const g = skyCtx.createRadialGradient(p.x, p.y, 0, p.x, p.y, haloR);
+            if (isNightVision) {
+              g.addColorStop(0, '#fee2e2');
+              g.addColorStop(0.3, 'rgba(239,68,68,0.42)');
+              g.addColorStop(1, 'rgba(239,68,68,0)');
+            } else if (found) {
+              g.addColorStop(0, '#fffdf4');
+              g.addColorStop(0.3, 'rgba(236,197,122,0.42)');
+              g.addColorStop(1, 'rgba(236,197,122,0)');
+            } else {
+              g.addColorStop(0, star.color);
+              g.addColorStop(0.28, star.color + '88');
+              g.addColorStop(1, 'rgba(159,208,255,0)');
+            }
+            skyCtx.fillStyle = g;
+            skyCtx.beginPath();
+            skyCtx.arc(p.x, p.y, haloR, 0, Math.PI * 2);
+            skyCtx.fill();
+
+            // Diffraction rays
+            const spike = coreR * (star.primary || isLocked || !found ? 4.8 : 3.2);
+            skyCtx.strokeStyle = isNightVision ? 'rgba(254,202,202,0.55)' : found ? 'rgba(236,197,122,0.65)' : star.color + '99';
+            skyCtx.lineWidth = isLocked ? 1.2 : 0.9;
+            skyCtx.beginPath();
+            skyCtx.moveTo(p.x - spike, p.y);
+            skyCtx.lineTo(p.x + spike, p.y);
+            skyCtx.moveTo(p.x, p.y - spike);
+            skyCtx.lineTo(p.x, p.y + spike);
+            skyCtx.stroke();
+
+            // Core dot
+            skyCtx.fillStyle = isNightVision ? '#fee2e2' : '#ffffff';
+            skyCtx.beginPath();
+            skyCtx.arc(p.x, p.y, coreR, 0, Math.PI * 2);
+            skyCtx.fill();
+
+            // Subtle rotating targeting reticle on locked/hovered star
+            if (isLocked || isHovered) {
+              skyCtx.save();
+              skyCtx.translate(p.x, p.y);
+              skyCtx.strokeStyle = isNightVision ? 'rgba(254,202,202,0.9)' : 'rgba(236,197,122,0.92)';
+              skyCtx.lineWidth = 1.25;
+              skyCtx.save();
+              if (isLocked && !reducedMotion) skyCtx.rotate(timeSec * 0.45);
+              for (let k = 0; k < 4; k++) {
+                skyCtx.beginPath();
+                skyCtx.arc(0, 0, isLocked ? 21 : 16, k * Math.PI * 0.5 + 0.28, (k + 1) * Math.PI * 0.5 - 0.28);
+                skyCtx.stroke();
+              }
+              skyCtx.restore();
+              skyCtx.restore();
+            }
+
+            // Label for primary, locked, hovered, or discovered stars
+            if (star.primary || isLocked || isHovered || found) {
+              skyCtx.font = (isLocked ? '600 11.5px' : '500 10.5px') + ' "Plus Jakarta Sans", sans-serif';
+              skyCtx.textAlign = 'left';
+              skyCtx.textBaseline = 'middle';
+              const lx = p.x + (isLocked ? 28 : 12);
+              skyCtx.strokeStyle = isNightVision ? 'rgba(10,1,2,0.82)' : 'rgba(4,8,18,0.82)';
+              skyCtx.lineWidth = 3;
+              skyCtx.strokeText(star.name, lx, p.y);
+              skyCtx.fillStyle = isNightVision ? '#fee2e2' : isLocked || found ? '#f5dfb0' : 'rgba(232,240,255,0.86)';
+              skyCtx.fillText(star.name, lx, p.y);
+            }
+
+            screenHits.push({ star, x: p.x, y: p.y, r: 28 });
+          });
+
+          // Center AR reticle when camera AR mode is active
+          if (isArMode && !introActive) {
+            const cx = w * 0.5;
+            const cy = h * 0.5;
+            skyCtx.save();
+            skyCtx.strokeStyle = isNightVision ? 'rgba(248,113,113,0.4)' : 'rgba(236,197,122,0.36)';
+            skyCtx.lineWidth = 1;
+            skyCtx.beginPath();
+            skyCtx.moveTo(cx - 18, cy);
+            skyCtx.lineTo(cx - 8, cy);
+            skyCtx.moveTo(cx + 8, cy);
+            skyCtx.lineTo(cx + 18, cy);
+            skyCtx.moveTo(cx, cy - 18);
+            skyCtx.lineTo(cx, cy - 8);
+            skyCtx.moveTo(cx, cy + 8);
+            skyCtx.lineTo(cx, cy + 18);
+            skyCtx.stroke();
+            skyCtx.restore();
+          }
+
+          drawCompassTape();
+        }
+
+        function drawSnowAndBursts() {
+          // Snow on intro overlay
+          if (introActive) {
+            const { w, h } = resizeCanvasToDisplay(introSnowCanvas, snowCtx);
+            snowCtx.clearRect(0, 0, w, h);
+            if (!reducedMotion) {
+              for (let i = 0; i < snowFlakes.length; i++) {
+                const f = snowFlakes[i];
+                f.y += f.vy * 0.014;
+                f.sway += 0.015;
+                f.x += (f.vx + Math.sin(f.sway) * 0.012) * 0.016;
+                if (f.y > 1.04) { f.y = -0.04; f.x = Math.random(); }
+                if (f.x > 1.04) f.x = -0.04;
+                if (f.x < -0.04) f.x = 1.04;
+                snowCtx.globalAlpha = introStep === 2 ? f.alpha * 0.35 : f.alpha;
+                snowCtx.fillStyle = '#f4f8ff';
+                snowCtx.beginPath();
+                snowCtx.arc(f.x * w, f.y * h, f.r, 0, Math.PI * 2);
+                snowCtx.fill();
+              }
+              snowCtx.globalAlpha = 1;
+            }
+          }
+
+          // Stardust bursts (renders over intro OR main sky)
+          if (burstParticles.length > 0) {
+            const { w, h } = resizeCanvasToDisplay(introBurstCanvas, burstCtx);
+            burstCtx.clearRect(0, 0, w, h);
+            for (let i = burstParticles.length - 1; i >= 0; i--) {
+              const p = burstParticles[i];
+              p.life += 0.016;
+              p.x += p.vx * 0.016;
+              p.y += p.vy * 0.016;
+              p.vx *= 0.96;
+              p.vy *= 0.96;
+              const a = Math.max(0, 1 - p.life / p.maxLife);
+              burstCtx.globalAlpha = a;
+              burstCtx.fillStyle = p.color;
+              burstCtx.beginPath();
+              burstCtx.arc(p.x, p.y, p.r * a + 0.5, 0, Math.PI * 2);
+              burstCtx.fill();
+              if (p.life >= p.maxLife) burstParticles.splice(i, 1);
+            }
+            burstCtx.globalAlpha = 1;
+          } else if (introBurstCanvas.width > 0) {
+            burstCtx.clearRect(0, 0, introBurstCanvas.width, introBurstCanvas.height);
+          }
+        }
+
+        function animate(now) {
+          drawSky(now * 0.001);
+          drawSnowAndBursts();
+          requestAnimationFrame(animate);
+        }
+
+        // ─── Hit Testing & Pointer Events ──────────────────────────────────
+        function findHitStar(clientX, clientY) {
+          let best = null;
+          let bestD = Infinity;
+          for (let i = 0; i < screenHits.length; i++) {
+            const h = screenHits[i];
+            const d = Math.hypot(clientX - h.x, clientY - h.y);
+            if (d <= h.r && d < bestD) {
+              best = h.star;
+              bestD = d;
+            }
+          }
+          return best;
+        }
+
+        skyCanvas.addEventListener('pointerdown', (e) => {
+          skyCanvas.setPointerCapture(e.pointerId);
+          activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+          if (activePointers.size === 2) {
+            const pts = Array.from(activePointers.values());
+            pinchStartDist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y) || 1;
+            pinchStartFov = targetFovScale;
+            dragMoved = true;
+            return;
+          }
+          isDragging = true;
+          dragMoved = false;
+          dragStartX = e.clientX;
+          dragStartY = e.clientY;
+          lastDragX = e.clientX;
+          lastDragY = e.clientY;
+        });
+
+        skyCanvas.addEventListener('pointermove', (e) => {
+          if (activePointers.has(e.pointerId)) {
+            activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+          }
+          if (activePointers.size === 2) {
+            const pts = Array.from(activePointers.values());
+            const dist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y) || 1;
+            targetFovScale = Math.max(0.62, Math.min(1.65, pinchStartFov * (dist / pinchStartDist)));
+            return;
+          }
+          if (isDragging) {
+            const dx = e.clientX - lastDragX;
+            const dy = e.clientY - lastDragY;
+            if (Math.hypot(e.clientX - dragStartX, e.clientY - dragStartY) > 5) {
+              dragMoved = true;
+              if (!hasUserInteracted) {
+                hasUserInteracted = true;
+                skyHint.classList.add('faded');
+              }
+            }
+            const sens = 0.0038 / Math.max(0.7, fovScale);
+            if (hasGyroData) {
+              dragYawDelta = wrapAngle(dragYawDelta - dx * sens);
+              dragPitchDelta = Math.max(-0.85, Math.min(0.85, dragPitchDelta + dy * sens));
+            } else {
+              targetYaw = wrapAngle(targetYaw - dx * sens);
+              targetPitch = Math.max(-0.5, Math.min(1.5, targetPitch + dy * sens));
+            }
+            lastDragX = e.clientX;
+            lastDragY = e.clientY;
+            starTooltip.classList.add('hidden');
+            hoveredStarId = null;
+          } else if (window.innerWidth >= 768) {
+            const hit = findHitStar(e.clientX, e.clientY);
+            hoveredStarId = hit ? hit.id : null;
+            skyCanvas.classList.toggle('hovering-star', !!hit);
+            if (hit) {
+              tooltipTitle.textContent = hit.name + (discoveredIds.has(hit.id) ? ' ✦' : '');
+              tooltipSub.textContent = hit.constellationName + ' · Tap to reveal #' + String(hit.index).padStart(2, '0');
+              starTooltip.classList.remove('hidden');
+              starTooltip.style.transform = 'translate(' + Math.min(window.innerWidth - 190, e.clientX + 16) + 'px,' + Math.max(92, e.clientY - 12) + 'px)';
+            } else {
+              starTooltip.classList.add('hidden');
+            }
+          }
+        });
+
+        function handlePointerEnd(e) {
+          const wasTap = isDragging && !dragMoved && activePointers.size === 1;
+          activePointers.delete(e.pointerId);
+          if (activePointers.size === 0) isDragging = false;
+          if (wasTap) {
+            const hit = findHitStar(e.clientX, e.clientY);
+            if (hit) {
+              hasUserInteracted = true;
+              skyHint.classList.add('faded');
+              openStarReason(hit.id);
+            } else {
+              lockedStarId = null;
+            }
+          }
+        }
+        skyCanvas.addEventListener('pointerup', handlePointerEnd);
+        skyCanvas.addEventListener('pointercancel', handlePointerEnd);
+        skyCanvas.addEventListener('pointerleave', () => {
+          hoveredStarId = null;
+          starTooltip.classList.add('hidden');
+        });
+        skyCanvas.addEventListener('wheel', (e) => {
+          e.preventDefault();
+          targetFovScale = Math.max(0.62, Math.min(1.65, targetFovScale - e.deltaY * 0.0011));
+        }, { passive: false });
+
+        // ─── Bind UI Controls ──────────────────────────────────────────────
+        toggleArBtn.addEventListener('click', () => (isArMode ? disableArMode() : enableArMode()));
+        recenterArBtn.addEventListener('click', recenterArView);
+        replayIntroBtn.addEventListener('click', openIntroReplay);
+
+        toggleGridBtn.addEventListener('click', () => {
+          showCelestialGrid = !showCelestialGrid;
+          toggleGridBtn.classList.toggle('active', showCelestialGrid);
+          toggleGridBtn.setAttribute('aria-pressed', String(showCelestialGrid));
+        });
+
+        toggleArtBtn.addEventListener('click', () => {
+          showConstellationArt = !showConstellationArt;
+          toggleArtBtn.classList.toggle('active', showConstellationArt);
+          toggleArtBtn.setAttribute('aria-pressed', String(showConstellationArt));
+        });
+
+        toggleNightBtn.addEventListener('click', () => {
+          isNightVision = !isNightVision;
+          document.documentElement.classList.toggle('night-vision', isNightVision);
+          toggleNightBtn.classList.toggle('active', isNightVision);
+          toggleNightBtn.setAttribute('aria-pressed', String(isNightVision));
+          showToast(isNightVision ? 'Night Red mode enabled' : 'Standard night sky restored');
+        });
+
+        function openDrawer() {
+          renderDrawerList();
+          reasonsDrawer.classList.remove('hidden');
+        }
+        openReasonsBtn.addEventListener('click', openDrawer);
+        progressBtn.addEventListener('click', openDrawer);
+        closeDrawerBtn.addEventListener('click', () => reasonsDrawer.classList.add('hidden'));
+        reasonsDrawer.addEventListener('click', (e) => {
+          if (e.target === reasonsDrawer) reasonsDrawer.classList.add('hidden');
+        });
+
+        drawerTabs.forEach((tab) => {
+          tab.addEventListener('click', () => {
+            drawerFilter = tab.getAttribute('data-filter') || 'all';
+            drawerTabs.forEach((t) => t.classList.toggle('active', t === tab));
+            renderDrawerList();
+          });
+        });
+
+        closeReasonModalBtn.addEventListener('click', closeReasonModal);
+        reasonModal.addEventListener('click', (e) => {
+          if (e.target === reasonModal) closeReasonModal();
+        });
+        prevStarBtn.addEventListener('click', () => stepModalStar(-1));
+        nextStarBtn.addEventListener('click', () => stepModalStar(1));
+        centerLockedBtn.addEventListener('click', () => {
+          if (activeModalStarId && STAR_MAP[activeModalStarId]) {
+            slewToStar(STAR_MAP[activeModalStarId]);
+            reasonModal.classList.add('hidden');
+            showToast('Locked on ' + STAR_MAP[activeModalStarId].name);
+          }
+        });
+
+        closeKeepsakeBtn.addEventListener('click', () => keepsakeModal.classList.add('hidden'));
+        keepExploringBtn.addEventListener('click', () => keepsakeModal.classList.add('hidden'));
+        keepsakeModal.addEventListener('click', (e) => {
+          if (e.target === keepsakeModal) keepsakeModal.classList.add('hidden');
+        });
+
+        // 3-Step Intro Handlers
+        readyStep0Btn.addEventListener('click', () => setIntroStep(1));
+        windowStage.addEventListener('click', triggerWindowOpen);
+        windowStage.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            triggerWindowOpen();
+          }
+        });
+        openWindowBtn.addEventListener('click', triggerWindowOpen);
+        northStarBtn.addEventListener('click', triggerNorthStarBurst);
+
+        // Keyboard shortcuts
+        window.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape') {
+            if (!reasonModal.classList.contains('hidden')) closeReasonModal();
+            else if (!keepsakeModal.classList.contains('hidden')) keepsakeModal.classList.add('hidden');
+            else if (!reasonsDrawer.classList.contains('hidden')) reasonsDrawer.classList.add('hidden');
+          } else if (!introActive) {
+            if (e.key === 'r' || e.key === 'R') recenterArView();
+            else if (e.key === 'g' || e.key === 'G') toggleGridBtn.click();
+            else if (e.key === 'a' || e.key === 'A') toggleArtBtn.click();
+            else if (e.key === 'n' || e.key === 'N') toggleNightBtn.click();
+          }
+        });
+
+        // Cleanup camera on unload
+        window.addEventListener('beforeunload', () => {
+          stopCamera();
+          unbindGyro();
+        });
+
+        // Boot
+        updateProgressUI();
+        updateSensorStatusUI();
+        requestAnimationFrame(animate);
+      })();
+    </script>
+  </body>
+</html>

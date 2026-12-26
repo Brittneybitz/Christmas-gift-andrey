@@ -1,0 +1,6 @@
+{
+  "name": "Merry Christmas my special star ⭐",
+  "description": "An interactive world-locked AR celestial sky view and constellation observatory featuring 3x3 gyroscopic matrix tracking, compass tape telemetry, night vision mode, and precision star targeting.",
+  "requestFramePermissions": ["camera"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

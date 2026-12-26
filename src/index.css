@@ -1,0 +1,138 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  :root {
+    --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    --font-serif: 'Cormorant Garamond', Georgia, serif;
+    --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, monospace;
+
+    /* Standard Observatory Dark Palette */
+    --obs-bg: #04070d;
+    --obs-surface: rgba(8, 13, 24, 0.72);
+    --obs-surface-strong: rgba(8, 13, 24, 0.88);
+    --obs-border: rgba(186, 214, 248, 0.14);
+    --obs-border-strong: rgba(186, 214, 248, 0.26);
+    --obs-text: #eef4fc;
+    --obs-text-muted: rgba(203, 219, 240, 0.68);
+    --obs-accent: #7dd3fc;
+    --obs-gold: #e9c278;
+    --obs-live: #34d399;
+    --obs-warn: #f5c77e;
+  }
+
+  .night-vision {
+    --obs-bg: #070102;
+    --obs-surface: rgba(20, 3, 5, 0.82);
+    --obs-surface-strong: rgba(22, 3, 5, 0.94);
+    --obs-border: rgba(239, 68, 68, 0.24);
+    --obs-border-strong: rgba(248, 113, 113, 0.42);
+    --obs-text: #fecaca;
+    --obs-text-muted: rgba(248, 113, 113, 0.68);
+    --obs-accent: #f87171;
+    --obs-gold: #ef4444;
+    --obs-live: #ef4444;
+    --obs-warn: #f87171;
+  }
+
+  html,
+  body,
+  #root {
+    height: 100%;
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    font-family: var(--font-sans);
+    background-color: var(--obs-bg);
+    color: var(--obs-text);
+    overscroll-behavior: none;
+    touch-action: none;
+  }
+}
+
+.font-display {
+  font-family: var(--font-serif);
+}
+
+.font-mono-tabular {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.obs-panel {
+  background: var(--obs-surface);
+  border: 1px solid var(--obs-border);
+  backdrop-filter: blur(18px) saturate(135%);
+  -webkit-backdrop-filter: blur(18px) saturate(135%);
+}
+
+.obs-panel-strong {
+  background: var(--obs-surface-strong);
+  border: 1px solid var(--obs-border-strong);
+  backdrop-filter: blur(22px) saturate(140%);
+  -webkit-backdrop-filter: blur(22px) saturate(140%);
+}
+
+.obs-focus:focus-visible {
+  outline: 2px solid var(--obs-accent);
+  outline-offset: 2px;
+}
+
+/* Custom sleek scrollbar for catalog drawer */
+.obs-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: var(--obs-border-strong) transparent;
+}
+
+.obs-scroll::-webkit-scrollbar {
+  width: 5px;
+}
+
+.obs-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.obs-scroll::-webkit-scrollbar-thumb {
+  background: var(--obs-border-strong);
+  border-radius: 9999px;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* Subtle night vision camera filter when AR video is live */
+.ar-video-normal {
+  filter: contrast(1.06) brightness(0.76) saturate(0.88);
+}
+
+.ar-video-night {
+  filter: grayscale(100%) sepia(100%) hue-rotate(-52deg) saturate(420%) brightness(0.42) contrast(1.18);
+}
+
+@keyframes obsFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-obs-in {
+  animation: obsFadeIn 220ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-obs-in {
+    animation: none;
+  }
+}
