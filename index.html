@@ -1208,6 +1208,92 @@
         }
       }
 
+      /* ─── Settings Modal Controls ─────────────────────────────────────── */
+      .settings-section {
+        padding: 16px 0;
+      }
+
+      .settings-section + .settings-section {
+        border-top: 1px solid var(--glass-border);
+      }
+
+      .settings-label {
+        font-family: var(--font-mono);
+        font-size: 10.5px;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: var(--gold-soft);
+        margin-bottom: 6px;
+      }
+
+      .settings-desc {
+        font-size: 13px;
+        line-height: 1.55;
+        color: var(--text-muted);
+        margin: 0 0 12px;
+      }
+
+      .settings-row {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+
+      .track-box {
+        padding: 11px 13px;
+        border-radius: 12px;
+        background: rgba(5, 10, 22, 0.5);
+        border: 1px solid var(--glass-border);
+        margin-bottom: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+      }
+
+      .track-name {
+        font-size: 12.5px;
+        font-weight: 600;
+        color: var(--text-main);
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .track-sub {
+        font-family: var(--font-mono);
+        font-size: 10px;
+        color: var(--text-muted);
+        margin-top: 2px;
+      }
+
+      .vol-row {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-top: 10px;
+        font-family: var(--font-mono);
+        font-size: 10.5px;
+        color: var(--text-muted);
+      }
+
+      .vol-slider {
+        flex: 1;
+        accent-color: var(--gold);
+        cursor: pointer;
+      }
+
+      .btn-danger {
+        background: rgba(239, 68, 68, 0.16);
+        border: 1px solid rgba(248, 113, 113, 0.42);
+        color: #fecaca;
+      }
+
+      .btn-danger:hover {
+        background: rgba(239, 68, 68, 0.28);
+      }
+
       @media (prefers-reduced-motion: reduce) {
         *, *::before, *::after {
           animation-duration: 0.01ms !important;
@@ -1241,6 +1327,9 @@
             <button id="replayIntroBtn" type="button" class="btn-hud glass" title="Replay the 3-step Christmas intro">
               <span aria-hidden="true">↻</span>
               <span class="btn-hud-label-hide-sm">Replay Intro</span>
+            </button>
+            <button id="musicQuickBtn" type="button" class="btn-hud glass hidden" aria-pressed="false" title="Play or pause background music" style="width:36px;padding:0;justify-content:center;">
+              <span id="musicQuickIcon" aria-hidden="true">♪</span>
             </button>
             <button id="progressBtn" type="button" class="btn-hud glass" title="Open discovered reasons list">
               <span class="font-mono" id="progressText">0 / 20</span>
@@ -1287,6 +1376,10 @@
           <button id="openReasonsBtn" type="button" class="tool-btn" title="Browse all 20 love notes">
             <span aria-hidden="true">☰</span>
             <span>Reasons</span>
+          </button>
+          <button id="openSettingsBtn" type="button" class="tool-btn" title="Settings: music and reset progress">
+            <span aria-hidden="true">⚙</span>
+            <span>Settings</span>
           </button>
         </nav>
       </div>
@@ -1335,6 +1428,57 @@
         </p>
         <div style="margin-top:24px;display:flex;justify-content:center;gap:10px;flex-wrap:wrap;">
           <button id="keepExploringBtn" type="button" class="btn-hud btn-primary-gold">Keep Exploring the Sky</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Settings Modal (Background MP3 Loop + Bake HTML + Reset Viewed Stars) -->
+    <div id="settingsModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+      <div class="reason-card glass-strong">
+        <button id="closeSettingsBtn" type="button" class="modal-close" aria-label="Close settings">✕</button>
+        <div class="reason-kicker">App Settings</div>
+        <h2 id="settingsTitle" class="reason-title" style="font-size:30px;">Music &amp; Progress</h2>
+
+        <div class="settings-section" style="padding-top:14px;">
+          <div class="settings-label">Background Music (Loops Automatically)</div>
+          <p class="settings-desc">
+            Upload an MP3 to loop softly while exploring the stars. You can also download a self-contained HTML copy with the song baked right inside it.
+          </p>
+
+          <div class="track-box">
+            <div style="min-width:0;flex:1;">
+              <div id="trackNameText" class="track-name">No MP3 loaded</div>
+              <div id="trackStatusText" class="track-sub">Upload a song below</div>
+            </div>
+            <button id="toggleMusicBtn" type="button" class="btn-hud glass" disabled>Play</button>
+          </div>
+
+          <input id="mp3FileInput" type="file" accept="audio/mpeg,audio/mp3,audio/*" class="hidden" />
+          <div class="settings-row">
+            <button id="uploadMp3Btn" type="button" class="btn-hud btn-primary-gold">Upload MP3</button>
+            <button id="downloadBakedBtn" type="button" class="btn-hud glass hidden">Bake &amp; Download HTML</button>
+            <button id="removeMp3Btn" type="button" class="btn-hud btn-danger hidden">Remove</button>
+          </div>
+
+          <div class="vol-row">
+            <span>Volume</span>
+            <input id="musicVolSlider" type="range" min="0" max="100" value="45" class="vol-slider" aria-label="Music volume" />
+            <span id="musicVolText" style="min-width:34px;text-align:right;">45%</span>
+          </div>
+        </div>
+
+        <div class="settings-section" style="padding-bottom:2px;">
+          <div class="settings-label">Reset Discovered Stars</div>
+          <p id="resetStatusDesc" class="settings-desc">
+            Currently <strong id="settingsProgressText" style="color:var(--text-main);">0 / 20</strong> stars unlocked. Resetting locks every star again so you can rediscover them fresh.
+          </p>
+          <div id="resetInitialRow" class="settings-row">
+            <button id="resetProgressBtn" type="button" class="btn-hud btn-danger">Reset Viewed Stars</button>
+          </div>
+          <div id="resetConfirmRow" class="settings-row hidden">
+            <button id="confirmResetBtn" type="button" class="btn-hud btn-danger">Confirm Reset (Lock All 20)</button>
+            <button id="cancelResetBtn" type="button" class="btn-hud glass">Cancel</button>
+          </div>
         </div>
       </div>
     </div>
@@ -1486,7 +1630,7 @@
             dist: '139 ly',
             color: '#d8ecff',
             primary: true,
-            reason: 'Because you are the golden knot that ties all my wild, wandering dreams gently back to earth.',
+            reason: "I love you because you're the most kind person to me in the world",
           },
           {
             id: 'psc-2',
@@ -1501,7 +1645,7 @@
             dist: '350 ly',
             color: '#ffe8b8',
             primary: true,
-            reason: 'Because the way you listen — really listen, without rushing a single word — makes me feel completely safe.',
+            reason: "I love you because you are the most handsome man to me in the world",
           },
           {
             id: 'psc-3',
@@ -1516,7 +1660,7 @@
             dist: '280 ly',
             color: '#ffe2aa',
             primary: false,
-            reason: 'Because you turn ordinary errands and quiet Tuesday evenings into memories I never want to forget.',
+            reason: "I love you because you are so loyal to me and it's everything I needed in a man",
           },
           {
             id: 'psc-4',
@@ -1531,7 +1675,7 @@
             dist: '311 ly',
             color: '#e5f0ff',
             primary: false,
-            reason: 'Because you know when I need a quiet hug and when I need you to make me laugh until my ribs ache.',
+            reason: "I love you because you're witty and funny and I'm deeply attracted to your intellect",
           },
           {
             id: 'psc-5',
@@ -1546,7 +1690,7 @@
             dist: '170 ly',
             color: '#ffd69f',
             primary: false,
-            reason: 'Because your steady patience calms every storm inside my mind without you ever asking for credit.',
+            reason: "I love you because you're an amazing househusband and you are so helpful",
           },
           {
             id: 'psc-6',
@@ -1561,7 +1705,7 @@
             dist: '378 ly',
             color: '#ffdba8',
             primary: false,
-            reason: 'Because your laugh is still my favorite sound in the entire world, especially right before it turns into a grin.',
+            reason: "I love you because it is never a boring moment with you",
           },
           {
             id: 'psc-7',
@@ -1576,7 +1720,7 @@
             dist: '182 ly',
             color: '#ffdca8',
             primary: false,
-            reason: 'Because even on the hardest days, looking at your face instantly reminds me that everything will be okay.',
+            reason: "I love you because you are so talented at games, basketball, problem-solving, and chess and pretty much beat me at everything else :')",
           },
           {
             id: 'psc-8',
@@ -1591,7 +1735,7 @@
             dist: '104 ly',
             color: '#f7f4e8',
             primary: false,
-            reason: 'Because you love me with honesty, loyalty, and a quiet devotion that shows up in a hundred tiny ways.',
+            reason: "You inspire me to do great things and make you a part of the adventure",
           },
           {
             id: 'psc-9',
@@ -1606,7 +1750,7 @@
             dist: '138 ly',
             color: '#ffe4b0',
             primary: true,
-            reason: 'Because you make dreaming about the future feel exciting instead of scary — every plan is better with you in it.',
+            reason: "You are the sun to my moon, the sunshine of my life",
           },
           {
             id: 'psc-10',
@@ -1621,7 +1765,7 @@
             dist: '410 ly',
             color: '#c2ddff',
             primary: false,
-            reason: 'Because somehow, out of billions of people and infinite stars, I got to swim through this life beside you.',
+            reason: "You're so sexy and amazing in the bedroom",
           },
 
           // ── CAPRICORN (10 stars) ──────────────────────────────────────────
@@ -1638,7 +1782,7 @@
             dist: '38.7 ly',
             color: '#eef5ff',
             primary: true,
-            reason: 'Because your quiet strength is breathtaking — you carry so much with grace, grit, and a kind heart.',
+            reason: "Everything you do is so freakin cute",
           },
           {
             id: 'cap-2',
@@ -1653,7 +1797,7 @@
             dist: '139 ly',
             color: '#f8f8ff',
             primary: true,
-            reason: 'Because you are the "bearer of good tidings" in my life — you bring warmth into every room you enter.',
+            reason: "You're an amazing cook",
           },
           {
             id: 'cap-3',
@@ -1668,7 +1812,7 @@
             dist: '197 ly',
             color: '#ffe8b8',
             primary: false,
-            reason: 'Because I admire how deeply you care about the people you love and how hard you work to protect them.',
+            reason: "You have come a long way spiritually and I'm very proud and in awe of you",
           },
           {
             id: 'cap-4',
@@ -1683,7 +1827,7 @@
             dist: '162 ly',
             color: '#dcebff',
             primary: false,
-            reason: 'Because your dry humor catches me completely off guard at the exact moment I need it most.',
+            reason: "You have a bright mind that is destined to do great things",
           },
           {
             id: 'cap-5',
@@ -1698,7 +1842,7 @@
             dist: '109 ly',
             color: '#ffe5af',
             primary: true,
-            reason: 'Because you climb every mountain we face with me, never letting go of my hand on the steep parts.',
+            reason: "You helped me come out of my shell physically and figuratively :'D",
           },
           {
             id: 'cap-6',
@@ -1713,7 +1857,7 @@
             dist: '328 ly',
             color: '#ffdba2',
             primary: true,
-            reason: 'Because you have the rarest mix of grounded wisdom and hidden softness — and I get to see both sides.',
+            reason: "You always have an answer to problems and I'm very happy because I always have problems and it seems like there is not a problem you can't solve",
           },
           {
             id: 'cap-7',
@@ -1728,7 +1872,7 @@
             dist: '47.9 ly',
             color: '#fff6e0',
             primary: false,
-            reason: 'Because when you promise something, I know with my whole heart that I can count on it.',
+            reason: "You are very sexy and masculine",
           },
           {
             id: 'cap-8',
@@ -1743,7 +1887,7 @@
             dist: '630 ly',
             color: '#ffba7c',
             primary: false,
-            reason: 'Because you never try to dim my light — instead, you cheer louder for me than anyone else ever has.',
+            reason: "Your face is so handsome and sweet and I love your body, it is so sexy",
           },
           {
             id: 'cap-9',
@@ -1758,7 +1902,7 @@
             dist: '386 ly',
             color: '#ffe6ae',
             primary: false,
-            reason: 'Because home isn’t a place on a map anymore — home is wherever I hear your voice and see your smile.',
+            reason: "You blur the lines between best friend, boyfriend, and husband fr",
           },
           {
             id: 'cap-10',
@@ -1773,7 +1917,7 @@
             dist: '660 ly',
             color: '#b8d7ff',
             primary: false,
-            reason: 'Because if I had to choose you again in every lifetime and under every sky, I would choose you every single time.',
+            reason: "Contrary to popular belief, your snoring helps me sleep and has never bothered me — and you look so sweet like an angel when you're sleeping",
           },
         ];
 
@@ -1919,13 +2063,41 @@
           });
         }
 
+        // ─── Baked Audio Slot (auto-populated when exporting Baked HTML) ──
+        /*__BAKED_AUDIO_START__*/
+        const BAKED_AUDIO_DATA_URL = "";
+        const BAKED_AUDIO_NAME = "";
+        /*__BAKED_AUDIO_END__*/
+
         // ─── State & Persistence ───────────────────────────────────────────
         const STORAGE_KEY = 'pisces_capricorn_discovered_v1';
+        const VOL_KEY = 'pisces_capricorn_volume_v1';
+        const AUDIO_DB_NAME = 'pisces_capricorn_audio_db';
+        const AUDIO_STORE_NAME = 'tracks';
+        const AUDIO_KEY = 'bg_mp3';
+
         let discoveredIds = new Set();
         try {
           const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
           if (Array.isArray(saved)) saved.forEach((id) => discoveredIds.add(id));
         } catch (_) {}
+
+        let musicVolume = 0.45;
+        try {
+          const sv = parseFloat(localStorage.getItem(VOL_KEY) || '0.45');
+          if (!Number.isNaN(sv)) musicVolume = Math.max(0, Math.min(1, sv));
+        } catch (_) {}
+
+        let bgAudio = new Audio();
+        bgAudio.loop = true;
+        bgAudio.preload = 'auto';
+        bgAudio.volume = musicVolume;
+        let currentAudioBlob = null;
+        let currentAudioObjectUrl = null;
+        let currentAudioName = '';
+        let currentAudioSource = ''; // 'baked' | 'uploaded' | ''
+        let userPausedMusic = false;
+        let audioUnlocked = false;
 
         let isArMode = false;
         let hasCameraFeed = false;
@@ -2008,6 +2180,26 @@
         const toggleArtBtn = document.getElementById('toggleArtBtn');
         const toggleNightBtn = document.getElementById('toggleNightBtn');
         const openReasonsBtn = document.getElementById('openReasonsBtn');
+        const openSettingsBtn = document.getElementById('openSettingsBtn');
+        const musicQuickBtn = document.getElementById('musicQuickBtn');
+        const musicQuickIcon = document.getElementById('musicQuickIcon');
+        const settingsModal = document.getElementById('settingsModal');
+        const closeSettingsBtn = document.getElementById('closeSettingsBtn');
+        const trackNameText = document.getElementById('trackNameText');
+        const trackStatusText = document.getElementById('trackStatusText');
+        const toggleMusicBtn = document.getElementById('toggleMusicBtn');
+        const mp3FileInput = document.getElementById('mp3FileInput');
+        const uploadMp3Btn = document.getElementById('uploadMp3Btn');
+        const downloadBakedBtn = document.getElementById('downloadBakedBtn');
+        const removeMp3Btn = document.getElementById('removeMp3Btn');
+        const musicVolSlider = document.getElementById('musicVolSlider');
+        const musicVolText = document.getElementById('musicVolText');
+        const settingsProgressText = document.getElementById('settingsProgressText');
+        const resetInitialRow = document.getElementById('resetInitialRow');
+        const resetConfirmRow = document.getElementById('resetConfirmRow');
+        const resetProgressBtn = document.getElementById('resetProgressBtn');
+        const confirmResetBtn = document.getElementById('confirmResetBtn');
+        const cancelResetBtn = document.getElementById('cancelResetBtn');
         const skyHint = document.getElementById('skyHint');
         const starTooltip = document.getElementById('starTooltip');
         const tooltipTitle = document.getElementById('tooltipTitle');
@@ -2193,6 +2385,9 @@
         function updateProgressUI() {
           progressText.textContent = discoveredIds.size + ' / ' + STARS.length;
           drawerCount.textContent = discoveredIds.size + ' of ' + STARS.length + ' discovered';
+          if (settingsProgressText) {
+            settingsProgressText.textContent = discoveredIds.size + ' / ' + STARS.length;
+          }
         }
 
         function saveProgress() {
@@ -3220,10 +3415,315 @@
         openWindowBtn.addEventListener('click', triggerWindowOpen);
         northStarBtn.addEventListener('click', triggerNorthStarBurst);
 
+        // ─── Background MP3 Storage (IndexedDB) & Baked HTML Export ────────
+        function openAudioDb() {
+          return new Promise((resolve, reject) => {
+            if (!window.indexedDB) {
+              reject(new Error('IndexedDB unavailable'));
+              return;
+            }
+            const req = indexedDB.open(AUDIO_DB_NAME, 1);
+            req.onupgradeneeded = () => {
+              const db = req.result;
+              if (!db.objectStoreNames.contains(AUDIO_STORE_NAME)) {
+                db.createObjectStore(AUDIO_STORE_NAME);
+              }
+            };
+            req.onsuccess = () => resolve(req.result);
+            req.onerror = () => reject(req.error);
+          });
+        }
+
+        async function saveAudioToDb(blob, name) {
+          const db = await openAudioDb();
+          return new Promise((resolve, reject) => {
+            const tx = db.transaction(AUDIO_STORE_NAME, 'readwrite');
+            tx.objectStore(AUDIO_STORE_NAME).put({ blob, name }, AUDIO_KEY);
+            tx.oncomplete = () => resolve();
+            tx.onerror = () => reject(tx.error);
+          });
+        }
+
+        async function loadAudioFromDb() {
+          try {
+            const db = await openAudioDb();
+            return await new Promise((resolve) => {
+              const tx = db.transaction(AUDIO_STORE_NAME, 'readonly');
+              const req = tx.objectStore(AUDIO_STORE_NAME).get(AUDIO_KEY);
+              req.onsuccess = () => resolve(req.result || null);
+              req.onerror = () => resolve(null);
+            });
+          } catch (_) {
+            return null;
+          }
+        }
+
+        async function deleteAudioFromDb() {
+          try {
+            const db = await openAudioDb();
+            await new Promise((resolve) => {
+              const tx = db.transaction(AUDIO_STORE_NAME, 'readwrite');
+              tx.objectStore(AUDIO_STORE_NAME).delete(AUDIO_KEY);
+              tx.oncomplete = () => resolve();
+              tx.onerror = () => resolve();
+            });
+          } catch (_) {}
+        }
+
+        function updateAudioUI() {
+          const hasTrack = Boolean(currentAudioSource);
+          const isPlaying = hasTrack && !bgAudio.paused;
+          trackNameText.textContent = hasTrack ? (currentAudioName || 'Background MP3') : 'No MP3 loaded';
+          if (!hasTrack) {
+            trackStatusText.textContent = 'Upload a song below';
+          } else if (currentAudioSource === 'baked') {
+            trackStatusText.textContent = (isPlaying ? 'Playing on loop' : 'Paused') + ' · Baked into this file';
+          } else {
+            trackStatusText.textContent = (isPlaying ? 'Playing on loop' : 'Paused') + ' · Saved in browser';
+          }
+          toggleMusicBtn.disabled = !hasTrack;
+          toggleMusicBtn.textContent = isPlaying ? 'Pause' : 'Play';
+          musicQuickBtn.classList.toggle('hidden', !hasTrack);
+          musicQuickBtn.classList.toggle('active', isPlaying);
+          musicQuickBtn.setAttribute('aria-pressed', String(isPlaying));
+          musicQuickIcon.textContent = isPlaying ? '♫' : '♪';
+          downloadBakedBtn.classList.toggle('hidden', !currentAudioBlob && !BAKED_AUDIO_DATA_URL);
+          removeMp3Btn.classList.toggle('hidden', currentAudioSource !== 'uploaded');
+          musicVolSlider.value = String(Math.round(musicVolume * 100));
+          musicVolText.textContent = Math.round(musicVolume * 100) + '%';
+        }
+
+        function applyAudioSrc(src, name, sourceType, blobOrNull) {
+          if (currentAudioObjectUrl) {
+            URL.revokeObjectURL(currentAudioObjectUrl);
+            currentAudioObjectUrl = null;
+          }
+          currentAudioBlob = blobOrNull || null;
+          currentAudioName = name || 'Background MP3';
+          currentAudioSource = sourceType;
+          bgAudio.src = src;
+          bgAudio.loop = true;
+          bgAudio.volume = musicVolume;
+          updateAudioUI();
+        }
+
+        function tryStartMusic(force) {
+          if (!currentAudioSource) return;
+          if (userPausedMusic && !force) return;
+          bgAudio.play().then(() => {
+            updateAudioUI();
+          }).catch(() => {
+            updateAudioUI();
+          });
+        }
+
+        function toggleMusicPlay() {
+          if (!currentAudioSource) return;
+          if (bgAudio.paused) {
+            userPausedMusic = false;
+            tryStartMusic(true);
+          } else {
+            userPausedMusic = true;
+            bgAudio.pause();
+            updateAudioUI();
+          }
+        }
+
+        function blobToDataUrl(blob) {
+          return new Promise((resolve, reject) => {
+            const reader = new FileReader();
+            reader.onload = () => resolve(String(reader.result || ''));
+            reader.onerror = () => reject(reader.error || new Error('Read failed'));
+            reader.readAsDataURL(blob);
+          });
+        }
+
+        async function downloadBakedHtmlWithMp3() {
+          if (!currentAudioBlob && !BAKED_AUDIO_DATA_URL) {
+            showToast('Upload an MP3 first to bake it inside');
+            return;
+          }
+          downloadBakedBtn.disabled = true;
+          const prevLabel = downloadBakedBtn.textContent;
+          downloadBakedBtn.textContent = 'Baking MP3...';
+          try {
+            const dataUrl = currentAudioBlob ? await blobToDataUrl(currentAudioBlob) : BAKED_AUDIO_DATA_URL;
+            const safeName = (currentAudioName || 'Background MP3').replace(/\\/g, '\\\\').replace(/"/g, '\\"');
+            let htmlSource = '';
+            try {
+              const resp = await fetch(window.location.href, { cache: 'no-store' });
+              if (resp.ok) htmlSource = await resp.text();
+            } catch (_) {}
+            if (!htmlSource || !htmlSource.includes('/*__BAKED_AUDIO_START__*/')) {
+              htmlSource = '<!doctype html>\n' + document.documentElement.outerHTML;
+            }
+            const startTag = '/*__BAKED_AUDIO_START__*/';
+            const endTag = '/*__BAKED_AUDIO_END__*/';
+            const sIdx = htmlSource.indexOf(startTag);
+            const eIdx = htmlSource.indexOf(endTag);
+            if (sIdx === -1 || eIdx === -1 || eIdx <= sIdx) {
+              throw new Error('Could not find audio bake slot');
+            }
+            const injected =
+              startTag +
+              '\n        const BAKED_AUDIO_DATA_URL = "' + dataUrl + '";\n' +
+              '        const BAKED_AUDIO_NAME = "' + safeName + '";\n        ' +
+              endTag;
+            const finalHtml = htmlSource.slice(0, sIdx) + injected + htmlSource.slice(eIdx + endTag.length);
+            const blob = new Blob([finalHtml], { type: 'text/html;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'merry-christmas-my-special-star.html';
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            setTimeout(() => URL.revokeObjectURL(url), 4000);
+            showToast('Downloaded HTML with MP3 baked inside!');
+          } catch (_) {
+            showToast('Could not export baked HTML — MP3 stays saved in browser');
+          } finally {
+            downloadBakedBtn.disabled = false;
+            downloadBakedBtn.textContent = prevLabel;
+          }
+        }
+
+        async function initAudio() {
+          if (BAKED_AUDIO_DATA_URL && BAKED_AUDIO_DATA_URL.startsWith('data:audio')) {
+            applyAudioSrc(BAKED_AUDIO_DATA_URL, BAKED_AUDIO_NAME || 'Christmas Song', 'baked', null);
+            return;
+          }
+          const saved = await loadAudioFromDb();
+          if (saved && saved.blob) {
+            const objUrl = URL.createObjectURL(saved.blob);
+            currentAudioObjectUrl = objUrl;
+            bgAudio.src = objUrl;
+            bgAudio.loop = true;
+            bgAudio.volume = musicVolume;
+            currentAudioBlob = saved.blob;
+            currentAudioName = saved.name || 'Background MP3';
+            currentAudioSource = 'uploaded';
+            updateAudioUI();
+            return;
+          }
+          updateAudioUI();
+        }
+
+        function unlockAudioOnGesture() {
+          if (audioUnlocked) return;
+          audioUnlocked = true;
+          tryStartMusic(false);
+        }
+        window.addEventListener('pointerdown', unlockAudioOnGesture, { once: true });
+        window.addEventListener('click', unlockAudioOnGesture, { once: true });
+
+        // Settings Modal Bindings
+        function openSettings() {
+          resetInitialRow.classList.remove('hidden');
+          resetConfirmRow.classList.add('hidden');
+          updateProgressUI();
+          updateAudioUI();
+          settingsModal.classList.remove('hidden');
+        }
+        openSettingsBtn.addEventListener('click', openSettings);
+        closeSettingsBtn.addEventListener('click', () => settingsModal.classList.add('hidden'));
+        settingsModal.addEventListener('click', (e) => {
+          if (e.target === settingsModal) settingsModal.classList.add('hidden');
+        });
+
+        musicQuickBtn.addEventListener('click', toggleMusicPlay);
+        toggleMusicBtn.addEventListener('click', toggleMusicPlay);
+        uploadMp3Btn.addEventListener('click', () => mp3FileInput.click());
+        downloadBakedBtn.addEventListener('click', () => { void downloadBakedHtmlWithMp3(); });
+
+        mp3FileInput.addEventListener('change', async () => {
+          const file = mp3FileInput.files && mp3FileInput.files[0];
+          if (!file) return;
+          try {
+            await saveAudioToDb(file, file.name);
+            const objUrl = URL.createObjectURL(file);
+            if (currentAudioObjectUrl) URL.revokeObjectURL(currentAudioObjectUrl);
+            currentAudioObjectUrl = objUrl;
+            currentAudioBlob = file;
+            currentAudioName = file.name;
+            currentAudioSource = 'uploaded';
+            userPausedMusic = false;
+            bgAudio.src = objUrl;
+            bgAudio.loop = true;
+            bgAudio.volume = musicVolume;
+            updateAudioUI();
+            tryStartMusic(true);
+            showToast('MP3 saved & looping — tap Bake & Download HTML to embed');
+          } catch (_) {
+            showToast('Could not save MP3 in this browser');
+          } finally {
+            mp3FileInput.value = '';
+          }
+        });
+
+        removeMp3Btn.addEventListener('click', async () => {
+          bgAudio.pause();
+          bgAudio.removeAttribute('src');
+          bgAudio.load();
+          if (currentAudioObjectUrl) {
+            URL.revokeObjectURL(currentAudioObjectUrl);
+            currentAudioObjectUrl = null;
+          }
+          currentAudioBlob = null;
+          currentAudioName = '';
+          currentAudioSource = '';
+          await deleteAudioFromDb();
+          if (BAKED_AUDIO_DATA_URL && BAKED_AUDIO_DATA_URL.startsWith('data:audio')) {
+            applyAudioSrc(BAKED_AUDIO_DATA_URL, BAKED_AUDIO_NAME || 'Christmas Song', 'baked', null);
+          } else {
+            updateAudioUI();
+          }
+          showToast('Uploaded MP3 removed');
+        });
+
+        musicVolSlider.addEventListener('input', () => {
+          musicVolume = Math.max(0, Math.min(1, Number(musicVolSlider.value) / 100));
+          bgAudio.volume = musicVolume;
+          musicVolText.textContent = Math.round(musicVolume * 100) + '%';
+          try { localStorage.setItem(VOL_KEY, String(musicVolume)); } catch (_) {}
+        });
+
+        bgAudio.addEventListener('play', updateAudioUI);
+        bgAudio.addEventListener('pause', updateAudioUI);
+
+        // Reset Viewed Stars (lock all 20 again)
+        resetProgressBtn.addEventListener('click', () => {
+          resetInitialRow.classList.add('hidden');
+          resetConfirmRow.classList.remove('hidden');
+        });
+        cancelResetBtn.addEventListener('click', () => {
+          resetConfirmRow.classList.add('hidden');
+          resetInitialRow.classList.remove('hidden');
+        });
+        confirmResetBtn.addEventListener('click', () => {
+          discoveredIds.clear();
+          lockedStarId = null;
+          activeModalStarId = null;
+          keepsakeShownOnce = false;
+          try {
+            localStorage.removeItem(STORAGE_KEY);
+            sessionStorage.removeItem('keepsakeOpened');
+          } catch (_) {}
+          updateProgressUI();
+          renderDrawerList();
+          reasonModal.classList.add('hidden');
+          keepsakeModal.classList.add('hidden');
+          resetConfirmRow.classList.add('hidden');
+          resetInitialRow.classList.remove('hidden');
+          settingsModal.classList.add('hidden');
+          showToast('All 20 stars are locked again — ready to rediscover');
+        });
+
         // Keyboard shortcuts
         window.addEventListener('keydown', (e) => {
           if (e.key === 'Escape') {
-            if (!reasonModal.classList.contains('hidden')) closeReasonModal();
+            if (!settingsModal.classList.contains('hidden')) settingsModal.classList.add('hidden');
+            else if (!reasonModal.classList.contains('hidden')) closeReasonModal();
             else if (!keepsakeModal.classList.contains('hidden')) keepsakeModal.classList.add('hidden');
             else if (!reasonsDrawer.classList.contains('hidden')) reasonsDrawer.classList.add('hidden');
           } else if (!introActive) {
@@ -3238,11 +3738,13 @@
         window.addEventListener('beforeunload', () => {
           stopCamera();
           unbindGyro();
+          if (currentAudioObjectUrl) URL.revokeObjectURL(currentAudioObjectUrl);
         });
 
         // Boot
         updateProgressUI();
         updateSensorStatusUI();
+        void initAudio();
         requestAnimationFrame(animate);
       })();
     </script>
